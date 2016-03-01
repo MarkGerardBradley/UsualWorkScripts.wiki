@@ -1104,3 +1104,603 @@ try:
 except:
     print "Oh no, adding all the xls files as worksheets to a single Excel has failed!"
 ```
+
+### Datebounds DBF editing
+```
+'''
+Datebounds attribute table editing template.
+Mark Bradley
+Full_Datebounds.py
+
+Program use:
+Loops through a folder targeting all dbf files.
+
+1.) Creates a text log output of all processing.
+2.) Deletes all dbf table fields except first two fields.
+3.) Adds wanted fields to all dbf tables.
+4.) Populates rows on a file name called 'field name' with respective
+    NCAS file name.
+5.) Creates a series of short integer number dummy fields to enable
+    date fields for Primary and Fill in date format.
+6.) Deletes the series of contruction dummy fields.
+7.) Converts the processed dbf files to csv files.
+
+
+Program can be broken up to individual programs on each
+red hashed routine block if accompanied with the import modules.
+Prudent too to accompany individual programs with the log script.
+'''
+##############################################################
+import os, sys, arcpy, arcgisscripting # import modules
+gp = arcgisscripting.create(10.1)
+from datetime import datetime
+from time import strftime
+print
+################################################################
+# Routine 1: CREATE LOG FILE ###################################
+# Creates a log output of all processes as datebounds_log.txt in
+# same folder as the processed dbf files.
+################################################################
+print
+print 'Patience needed, so please wait...'
+print
+print
+class log_maker:
+    def __init__(self, stdout, filename):
+        self.stdout = stdout
+        self.logfile = file(filename, 'a')
+    def write(self, text):
+        self.stdout.write(text)
+        self.logfile.write(text)
+    def close(self):
+        self.stdout.close()
+        self.logfile.close()
+writer = log_maker(sys.stdout, 'datebounds_log.txt')
+sys.stdout = writer
+print 'Routine 1: CREATE LOG FILE ###################################'
+print 'Creates a log output of all processes as datebounds_log.txt in '
+print 'same folder as the processed dbf files.'
+###############################################################
+# Routine 2: DELETE UNWANTED FIELDS ###########################
+###############################################################
+print
+print '# Routine 2: DELETE UNWANTED FIELDS ####################'
+print strftime('%a, %d %b %Y %H:%M:%S')
+gp.toolbox = "management"
+count = 0
+extension = "dbf"
+list = []
+        # loops through dbf files in folder...
+for feature_class in (f for f in os.listdir(".") if f.endswith(extension) ):
+    print
+    count +=1
+    list.sort()
+    print
+    print '##################', feature_class, 'being processed!'
+    keep_list = ['OID', 'Field1'] 
+    item = feature_class
+    fields = gp.ListFields(item)
+    list = []
+    for field in fields:
+        if field.Name not in keep_list:
+            list.sort()
+            gp.deletefield(item, field.Name)
+            print 'The field', field.Name + " is deleted"
+print count, "unwanted fields in the dbf files were deleted ", strftime('%a, %d %b %Y %H:%M:%S')
+print
+##########################################################
+# Routine 3: ADD WANTED FIELDS  ##########################
+##########################################################
+print '# Routine 3: ADD WANTED FIELDS  ###################'
+print
+print 'Adding field names to the dbf tables...'
+print
+extension = "dbf"      
+count = 0
+list = []
+field_name1 = "path"
+field_name2 = "row"
+field_name3 = "primary"     
+field_name4 = "fill"
+field_name5 = "PR_1num"
+field_name6 = "PR_2num"
+field_name7 = "PR_3num"  
+field_name8 = "Fill_1num"
+field_name9 = "Fill_2num"        
+field_name10 = "Fill_3num"
+        # loops through dbfs in folder...
+for feature_class in (f for f in os.listdir(".") if f.endswith(extension) ):
+    list.sort()
+    arcpy.AddField_management(feature_class,field_name1,"Text","20","20","","","NULLABLE","NON_REQUIRED","")
+    arcpy.AddField_management(feature_class,field_name2,"Text", "20","20","","","NULLABLE","NON_REQUIRED","")
+    arcpy.AddField_management(feature_class,field_name3,"Text", "20","20","","","NULLABLE","NON_REQUIRED","")
+    arcpy.AddField_management(feature_class,field_name4,"Text", "20","20","","","NULLABLE","NON_REQUIRED","")
+    arcpy.AddField_management(feature_class,field_name5,"SHORT")
+    arcpy.AddField_management(feature_class,field_name6,"SHORT")
+    arcpy.AddField_management(feature_class,field_name7,"SHORT")    
+    arcpy.AddField_management(feature_class,field_name8,"SHORT")
+    arcpy.AddField_management(feature_class,field_name9,"SHORT")
+    arcpy.AddField_management(feature_class,field_name10,"SHORT")
+    
+    print 'Field names: ', field_name1, field_name2, field_name3, field_name4, field_name5, field_name6, field_name7, field_name8, field_name9, field_name10
+    print " ...now appending to this dbf!"
+    count += 1
+    print feature_class, 'processed!'
+    print '########', count, "dbf files processed ", strftime('%a, %d %b %Y %H:%M:%S') 
+print
+#############################################################################
+# Routine 4: ADD FILE NAME TO TABLES AND TRIM IT TO NCAS TILE NAME ##########
+#############################################################################
+print '# Routine 4: ADD FILE NAME TO TABLES AND TRIM IT TO NCAS TILE NAME ####'
+print 'Adding the file name as field TileName to the dbf...'
+print
+extension = "dbf"      
+count = 0
+list = []
+        # loops through dbf files in folder...
+for feature_class in (f for f in os.listdir(".") if f.endswith(extension) ):
+                # Process: Add Field
+                list.sort()
+                arcpy.AddField_management("" + feature_class, "tile_name", "TEXT", "10", "", "", "", "NON_NULLABLE", "NON_REQUIRED", "")
+                # Process: Calculate Field
+                arcpy.CalculateField_management("" + feature_class, "tile_name", "feature_class[11:-17]" , "PYTHON", "")
+                count += 1
+                print 'Appending respective tile name field to dbf table:',(feature_class[11:-17])
+print count, "dbf files processed ", strftime('%a, %d %b %Y %H:%M:%S')
+print
+##########################################################################
+# ROUTINE 5: POPULATE THE FIELD NAMES WITH CORRECT ATTRIBUTES ############
+# Sub-routine: Path ######################################################
+##########################################################################
+print
+print '# ROUTINE 5: POPULATE THE FIELD NAMES WITH CORRECT ATTRIBUTES #####'
+print '# Sub-routine 5 - Path ############################################'
+print
+print 'Making the two character Path from a 27 character length line!'
+print
+extension = "dbf" 
+count = 0
+list = []
+for feature in (f for f in os.listdir(".") if f.endswith(extension)):
+    cur = arcpy.UpdateCursor(feature)
+    list.sort()
+    for row in cur:
+        count += 1
+        if ((len(row.Field1)) == 27):
+            row.Path = (row.Field1[8:-16])
+            cur.updateRow(row)
+            print feature, 'row', count, ' processed ', strftime('%a, %d %b %Y %H:%M:%S') 
+    del row
+del cur
+print
+##########################################################################
+# ROUTINE 6: POPULATE THE FIELD NAMES WITH CORRECT ATTRIBUTES ############
+# Sub-routine: Path ######################################################
+##########################################################################
+print
+print '# ROUTINE 6: POPULATE THE FIELD NAMES WITH CORRECT ATTRIBUTES #####'
+print '# Sub-routine 6 - Path   ##########################################'
+print
+print 'Making the two character Path from a 20 character length line!'
+print
+count = 0
+list = []
+for feature in (f for f in os.listdir(".") if f.endswith(extension)):
+    cur = arcpy.UpdateCursor(feature)
+    list.sort()
+    for row in cur:
+        count += 1
+        if ((len(row.Field1)) == 20):
+            row.Path = (row.Field1[8:-9])
+            cur.updateRow(row)
+            print feature, 'row', count, ' processed ', strftime('%a, %d %b %Y %H:%M:%S')
+            del row
+    del cur
+print
+##########################################################################
+# ROUTINE 7: POPULATE THE FIELD NAMES WITH CORRECT ATTRIBUTES ############
+# Sub-routine: ROW #######################################################
+##########################################################################
+print
+print '# ROUTINE 7: POPULATE THE FIELD NAMES WITH CORRECT ATTRIBUTES #####'
+print '# Sub-routine 7 - ROW    ##########################################'
+print
+print 'Making the three character Row from a 27 character length line!'
+print
+count = 0
+list = []
+for feature in (f for f in os.listdir(".") if f.endswith(extension)):
+    cur = arcpy.UpdateCursor(feature)
+    list.sort()
+    for row in cur:
+        count += 1
+        if ((len(row.Field1)) == 27):
+            row.Row = (row.Field1[11:-14])
+            cur.updateRow(row)
+            print feature, 'row', count, ' processed', strftime('%a, %d %b %Y %H:%M:%S')
+            del row
+    del cur
+print
+############################################################################
+# ROUTINE 8: POPULATE THE FIELD NAMES WITH CORRECT ATTRIBUTES ##############
+# Sub-routine: ROW #########################################################
+############################################################################
+print '# ROUTINE 8: POPULATE THE FIELD NAMES WITH CORRECT ATTRIBUTES #######'
+print '# Sub-routine 8 - ROW   #############################################'
+print
+print 'Making the two or three character Row from a 20 character length line!'
+print
+count = 0
+list = []
+for feature in (f for f in os.listdir(".") if f.endswith(extension)):
+    cur = arcpy.UpdateCursor(feature)
+    list.sort()
+    for row in cur:
+        count += 1
+        if ((len(row.Field1)) == 20):
+            row.Row = (row.Field1[11:-7])
+        cur.updateRow(row)
+        print feature, 'row', count, ' processed ', strftime('%a, %d %b %Y %H:%M:%S') 
+        del row
+    del cur
+print
+##########################################################################
+# ROUTINE 9: POPULATE THE FIELD NAMES WITH CORRECT ATTRIBUTES ############
+# Sub-routine: PRIMARY ###################################################
+##########################################################################
+print
+print '# ROUTINE 9: POPULATE THE FIELD NAMES WITH CORRECT ATTRIBUTES #####'
+print '# Sub-routine 9 - PRIMARY   #######################################'
+print
+print 'Making the six character Primary from a 27 character length line!'
+print
+count = 0
+list = []
+for feature in (f for f in os.listdir(".") if f.endswith(extension)):
+    cur = arcpy.UpdateCursor(feature)
+    list.sort()
+    for row in cur:
+        count += 1
+        if ((len(row.Field1)) == 27):
+            row.Primary = (row.Field1[14:-7])
+            cur.updateRow(row)
+        print feature, 'row', count, ' processed', strftime('%a, %d %b %Y %H:%M:%S') 
+        del row
+    del cur
+print
+###########################################################################
+# ROUTINE 10: POPULATE THE FIELD NAMES WITH CORRECT ATTRIBUTES ############
+# Sub-routine: PRIMARY ####################################################
+###########################################################################
+print
+print '# ROUTINE 10 POPULATE THE FIELD NAMES WITH CORRECT ATTRIBUTES #####'
+print '# Sub-routine 10 - PRIMARY  #######################################'
+print
+print 'Making the six character Primary from a 20 character length line!'
+print
+count = 0
+list = []
+for feature in (f for f in os.listdir(".") if f.endswith(extension)):
+    cur = arcpy.UpdateCursor(feature)
+    list.sort()
+    for row in cur:
+        count += 1
+        if ((len(row.Field1)) == 20):
+            row.Primary = (row.Field1[14:])
+            cur.updateRow(row)
+            print feature, 'row', count, ' processed ', strftime('%a, %d %b %Y %H:%M:%S')
+            del row
+    del cur
+print
+############################################################################
+# ROUTINE 11: POPULATE THE FIELD NAMES WITH CORRECT ATTRIBUTES #############
+# Sub-routine: FILL ########################################################
+############################################################################
+print '# ROUTINE 11 POPULATE THE FIELD NAMES WITH CORRECT ATTRIBUTES ######'
+print '# Sub-routine 11 - FILL  ###########################################'
+print
+print 'Making the six character Fill from a 27 character length line!'
+print
+count = 0
+for feature in (f for f in os.listdir(".") if f.endswith(extension)):
+    cur = arcpy.UpdateCursor(feature)
+    list.sort()
+    for row in cur:
+        count += 1
+        if ((len(row.Field1)) == 27):
+            row.Fill = (row.Field1[21:])
+            cur.updateRow(row)
+            print feature, 'row', count, ' processed ',strftime('%a, %d %b %Y %H:%M:%S') 
+        del row
+    del cur
+print
+#############################################################################
+# ROUTINE 12: POPULATE THE FIELD NAMES WITH CORRECT ATTRIBUTES ##############
+# Sub-routine: FILL  ########################################################
+#############################################################################
+print
+print '# ROUTINE 12: POPULATE THE FIELD NAMES WITH CORRECT ATTRIBUTES #######'
+print '# Sub-routine 11 - FILL   ############################################'
+print
+print "Making the six character Fill from a 20 character length line!"
+print "Nothing to populate as there's no fill date in 20 characters."
+print
+count = 0
+list = []
+for feature in (f for f in os.listdir(".") if f.endswith(extension)):
+    cur = arcpy.UpdateCursor(feature)
+    list.sort()
+    for row in cur:
+        count += 1
+        if ((len(row.Field1)) == 20):
+            row.Fill = (row.Field1[14:-20])
+            cur.updateRow(row)
+            print feature, 'row', count, ' processed ',strftime('%a, %d %b %Y %H:%M:%S')
+        del row
+    del cur
+print
+##########################################################################
+# ROUTINE 13: CREATE DUMMY COLUMNS #######################################
+# Sub-routine: PRIMARY ###################################################
+##########################################################################
+print
+print 'ROUTINE 13: CREATE DUMMY COLUMNS ##################################'
+print
+print 'Making the first string PR_num1!'
+print
+count = 0
+list = []
+for feature in (f for f in os.listdir(".") if f.endswith(extension)):
+    cur = arcpy.UpdateCursor(feature)
+    list.sort()
+    for row in cur:
+        count += 1
+        row.PR_1num = (row.Primary[:-4])
+        cur.updateRow(row)
+        print feature, 'row', count, ' processed ',strftime('%a, %d %b %Y %H:%M:%S')
+        del row
+    del cur
+print
+##########################################################################
+# ROUTINE 14: CREATE DUMMY COLUMNS #######################################
+# Sub-routine: PRIMARY ###################################################
+##########################################################################
+print
+print 'ROUTINE 14: CREATE DUMMY COLUMNS ##################################'
+print
+print 'Making the second string PR_num2!'
+print
+count = 0
+list = []
+for feature in (f for f in os.listdir(".") if f.endswith(extension)):
+    cur = arcpy.UpdateCursor(feature)
+    list.sort()
+    for row in cur:
+        count += 1
+        row.PR_2num = (row.Primary[2:-2])
+        cur.updateRow(row)
+        print feature, 'row', count, ' processed ',strftime('%a, %d %b %Y %H:%M:%S')
+        del row
+    del cur
+print
+##########################################################################
+# ROUTINE 15: CREATE DUMMY COLUMNS #######################################
+# Sub-routine: PRIMARY ###################################################
+##########################################################################
+print
+print 'ROUTINE 15: CREATE DUMMY COLUMNS ##################################'
+print
+print 'Making the third string PR_num3!'
+print
+count = 0
+list = []
+for feature in (f for f in os.listdir(".") if f.endswith(extension)):
+    cur = arcpy.UpdateCursor(feature)
+    list.sort()
+    for row in cur:
+        count += 1
+        row.PR_3num = (row.Primary[4:])
+        cur.updateRow(row)
+        print feature, 'row', count, ' processed ',strftime('%a, %d %b %Y %H:%M:%S')
+        del row
+    del cur
+print
+#########################################################################
+#ROUTINE 16: CREATE DUMMY COLUMNS #######################################
+#Sub-routine: FILL    ###################################################
+#########################################################################
+print
+print 'ROUTINE 16: CREATE DUMMY COLUMNS #################################'
+print
+print 'Making the first string Fill_num1!'
+print
+count = 0
+list = []
+for feature in (f for f in os.listdir(".") if f.endswith(extension)):
+    cur = arcpy.UpdateCursor(feature)
+    list.sort()
+    for row in cur:
+        count += 1
+        if ((len(row.Fill) >= 5)):
+             row.Fill_1num = (row.Fill[:-4])
+             cur.updateRow(row)
+             print feature, 'row', count, ' processed ',strftime('%a, %d %b %Y %H:%M:%S')
+        del row
+    del cur
+print
+#########################################################################
+#ROUTINE 17: CREATE DUMMY COLUMNS #######################################
+#Sub-routine: FILL    ###################################################
+#########################################################################
+print
+print 'ROUTINE 17: CREATE DUMMY COLUMNS #################################'
+print
+print 'Making the second string Fill_num2!'
+print
+count = 0
+list = []
+for feature in (f for f in os.listdir(".") if f.endswith(extension)):
+    cur = arcpy.UpdateCursor(feature)
+    list.sort()
+    for row in cur:
+        count += 1
+        if ((len(row.Fill) >= 5)):
+             row.Fill_2num = (row.Fill[2:-2])
+             cur.updateRow(row)
+             print feature, 'row', count, ' processed ', strftime('%a, %d %b %Y %H:%M:%S')
+        del row
+    del cur
+print
+#########################################################################
+#ROUTINE 18: CREATE DUMMY COLUMNS #######################################
+# Sub-routine: FILL   ###################################################
+#########################################################################
+print
+print '#ROUTINE 18: CREATE DUMMY COLUMNS ###############################'
+print
+print 'Making the third string Fill_num3!'
+print
+count = 0
+list = []
+for feature in (f for f in os.listdir(".") if f.endswith(extension)):
+    cur = arcpy.UpdateCursor(feature)
+    list.sort()
+    for row in cur:
+        count += 1
+        if ((len(row.Fill) >= 5)):
+            row.Fill_3num = (row.Fill[4:])
+            cur.updateRow(row)
+            print feature, 'row', count, ' processed ',strftime('%a, %d %b %Y %H:%M:%S')
+        del row 
+    del cur
+print
+##########################################################################
+#ROUTINE 19: CREATE PRIMARY DATE FIELD IN DATE FORMAT ####################
+##########################################################################
+print
+##########################################################################
+import os, sys # Needs the import modules to enable date format in
+import arcpy   # routine 19 and 20 to work.
+from datetime import datetime
+import os, sys, arcpy, arcgisscripting 
+gp = arcgisscripting.create(10.1)
+##########################################################################
+print '# ROUTINE 19: CREATE PRIMARY DATE FIELD IN DATE FORMAT ############'
+print '###################################################################'
+extension = "dbf"      
+count = 0
+list = []
+        # loops through dbf files in folder...
+for feature_class in (f for f in os.listdir(".") if f.endswith(extension) ):    
+    arcpy.env.overwriteOutput = True
+    list.sort()
+    arcpy.AddField_management("" + feature_class, "prim_date","DATE")
+    count += 1
+    print "Table", count, feature_class, 'field added!'
+    rows = arcpy.UpdateCursor(feature_class)
+    for row in rows:
+        date_parts1 = datetime(row.getValue("pr_3num"), row.getValue("pr_2num"), row.getValue("pr_1num"))
+        row.prim_date = date_parts1
+        rows.updateRow(row)
+    del row
+del rows
+print
+###########################################################################
+#ROUTINE 20: CREATE FILL DATE FIELD IN DATE FORMAT ########################
+###########################################################################
+print '# ROUTINE 20: CREATE FILL DATE FIELD IN DATE FORMAT ################'
+print '####################################################################'
+extension = "dbf"      
+count = 0
+list = []
+        # loops through dbf files in folder...
+for feature_class in (f for f in os.listdir(".") if f.endswith(extension) ):
+    arcpy.env.overwriteOutput = True
+    list.sort()
+    arcpy.AddField_management("" + feature_class, "fill_date","DATE")
+    count += 1
+    print "Table", count, feature_class, 'field added!'
+    rows = arcpy.UpdateCursor(feature_class)
+    for row in rows:
+        if row.fill_3num >= 1 and row.fill_2num >= 1 and row.fill_1num >= 1:
+            date_parts2 = datetime(row.getValue("fill_3num"), row.getValue("fill_2num"), row.getValue("fill_1num"))
+            row.fill_date = date_parts2
+            rows.updateRow(row)
+    del row
+del rows
+print
+#######################################################################
+# Routine 21: CLEANUP: DELETE UNWANTED FIELDS #########################
+#######################################################################
+print '# Routine 21: CLEANUP: DELETE UNWANTED FIELDS ##################'
+gp.toolbox = "management"
+count = 0
+extension = "dbf"
+list = []
+        # loops through dbf files in folder...
+for feature_class in (f for f in os.listdir(".") if f.endswith(extension) ):
+    count +=1
+    list.sort()
+    print
+    print feature_class, 'being processed ',strftime('%a, %d %b %Y %H:%M:%S')
+    keep_list = ['OID','Field1','path','row','primary','fill','tile_name', 'prim_date', 'fill_date'] 
+    item = feature_class
+    fields = gp.ListFields(item)
+    list = []
+    for field in fields:
+        if field.Name not in keep_list:
+            list.sort()
+            gp.deletefield(item, field.Name)
+            print 'The field ', field.Name + " is deleted ", strftime('%a, %d %b %Y %H:%M:%S')
+print
+print
+#######################################################################
+# Routine 22: CONVERT DBF FILES TO EXCEL FILES ########################
+#######################################################################
+print '# Routine 22: CONVERT DBF FILES TO CSV FILES #################'
+print
+from datetime import datetime
+from time import strftime
+import arcgisscripting, os
+gp = arcgisscripting.create()
+gp.workspace = os.getcwd()
+for table in os.listdir('.'):
+    if table.endswith('dbf'):
+        print table, 'converted to cvs format', strftime('%a, %d %b %Y %H:%M:%S')
+        outFile = open(table[11:-17]+".csv", 'a')        
+        fldList = []
+        fld = gp.listFields(table)
+        field = fld.next()
+        while field:
+            if field.name <> "FID" and field.name <> "Shape" and field.name <> "OID":
+                fldList.append(field.name)
+            field = fld.next()        
+        total = len(fldList)
+        count = 0
+        for fieldName in fldList:            
+            count = count+1            
+            delimeter = ","
+            if not count == total:
+                outFile.write(fieldName+delimeter)
+            else:
+                outFile.write(fieldName+"\n")
+        rows = gp.SearchCursor(table)
+        row = rows.Next()
+        while row:
+            valList = []
+            for fieldName in fldList:                
+                delimeter = ","
+                value = row.GetValue(fieldName)
+                valList.append(value)            
+            count = 0            
+            for val in valList:                
+                count = count+1
+                if not count == total:
+                    outFile.write(str(val)+delimeter)
+                else:                    
+                    outFile.write(str(val)+"\n")
+            row = rows.Next()
+print            
+print "...yibbida, yibbida ...'dats all folks!"
+print
+```
