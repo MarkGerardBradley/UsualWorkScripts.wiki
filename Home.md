@@ -1,5 +1,4 @@
-
-    
+### **Extract ERMapper Vector Path/Row Dates **
 ```
 '''
 Mark Bradley
@@ -17,7 +16,6 @@ All output files in: CurrentWorkingDirectory\Median_Dates
 Creates 28 tile worksheet: Median_Dates.xls
 
 '''
-
 
 import os, os.path, sys, csv, glob, time, xlwt, xlrd, shutil
 from datetime import datetime
