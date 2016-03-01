@@ -639,6 +639,70 @@ except:
     print 'Or delete the created folders and re-run the script.'
 ```
 
+### Zonal Statistics
+```
+
+import arcpy, os, sys, numpy
+from arcpy import env
+from time import strftime
+
+site = r"F:\exported" 
+arcpy.env.workspace = site
+
+class log_maker:
+    def __init__(self, stdout, filename):
+        self.stdout = stdout
+        self.logfile = file(filename, 'a')
+    def write(self, text):
+        self.stdout.write(text)
+        self.logfile.write(text)
+    def close(self):
+        self.stdout.close()
+        self.logfile.close()
+writer = log_maker(sys.stdout, 'NCAS_Tiles_Tenures_Area_Log.txt')
+sys.stdout = writer
+
+fcList = arcpy.ListFeatureClasses()
+for shp in fcList:
+     print "list of all shapefiles :" , shp
+
+unions = ["tiles_1990_union.shp","tiles_1991_union.shp", "tiles_1992_union.shp","tiles_1993_union.shp",
+          "tiles_1994_union.shp","tiles_1995_union.shp","tiles_1996_union.shp","tiles_1997_union.shp",
+          "tiles_2001_union.shp","tiles_2002_union.shp", "tiles_2003_union.shp", "tiles_2004_union.shp",
+          "tiles_2005_union.shp", "tiles_2006_union.shp", "tiles_2007_union.shp", "tiles_2008_union.shp",
+          "tiles_2009_union.shp", "tiles_2010_union.shp","tiles_2011_union.shp","tiles_2012_union.shp",
+          "tiles_2013_union.shp"]
+print
+print '###########################################################'
+
+arcpy.env.overwriteOutput = True
+
+
+count = 0
+for union in unions:
+    count+=1
+    # a) Create output folder
+    statoutput_folder = site + "\\" + "all_years_sum_tentype_burnt_tiles"
+    if not os.path.exists(statoutput_folder):
+        os.makedirs(statoutput_folder)
+        print
+        print statoutput_folder, ' :folder created to put the stats in.'
+        print
+        print '###########################################################'
+    
+    arcpy.env.workspace = statoutput_folder
+    
+    arcpy.MakeFeatureLayer_management (site + "\\" + union, "union_layer")  
+    sql = '"Ten_Type" <> 0 AND "MTH_ID" <> 0'        
+    arcpy.SelectLayerByAttribute_management("union_layer", "NEW_SELECTION", sql)
+
+    statsfield = [["Area", "SUM"]]
+    case_field = ["Ten_Type", "MAP_ID", "YEAR"]
+
+    arcpy.Statistics_analysis("union_layer", statoutput_folder + "\\" + union[:-4] + "_sum_area_ten_type_burnt_tiles" + ".dbf", statsfield, case_field)
+    print count, union, 'dbf output created' , strftime('%a, %d %b %Y %H:%M:%S')   
+```
+
 ### GDAL Conditional Probability Network Cluster
 ```
 '''
