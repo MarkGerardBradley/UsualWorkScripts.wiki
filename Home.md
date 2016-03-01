@@ -240,6 +240,135 @@ except:
 
 ```
 
+### Reading Text to Output Excel
+```
+from __future__ import absolute_import
+try:
+    from cStringIO import StringIO
+except ImportError:
+    from StringIO import StringIO
+import xlrd
+from xlrd import open_workbook
+def workbook_to_reader(xlwt_wb):
+    """
+        convert xlwt Workbook instance to an xlrd instance for reading
+    """
+    fh = StringIO()
+    xlwt_wb.save(fh)
+    # prep for reading
+    fh.seek(0)
+    return xlrd.open_workbook(file_contents=fh.read())
+import arcpy, os, os.path, shutil, time, sys, glob, sys, csv
+sys.path.append(r"C:\Python279\Lib\site-packages\jdcal-1.0")
+sys.path.append(r"C:\Python279\Lib\site-packages\openpyxl-2.2.3")
+import jdcal, xlrd
+sys.path.append(r"C:\Python279\Lib\site-packages\XlsxWriter-0.7.3")
+import xlsxwriter
+sys.path.append(r"C:\Python279\Lib\site-packages\xlwt")
+import xlwt
+from xlsxwriter.workbook import Workbook
+from openpyxl.workbook import Workbook as openpyxlWorkbook
+from datetime import datetime
+from time import strftime
+arcpy.ImportToolbox("L:/software/arcgis/TOOLS/Excel_and_CSV_Conversion_Tools/ExcelTools/Excel and CSV Conversion Tools.tbx")
+
+def long_lines():
+    f = "output"
+    if os.path.exists(f):
+        shutil.rmtree(f)
+        print 'Output folder deleted'
+    if not os.path.exists(f):
+        time.sleep(3)
+        os.makedirs(f)
+    print 'Output folder created'
+    flist = glob.glob("*.txt")
+    file_count=0
+    for files in flist:
+        file_count+=1
+        open_files = open(files, 'r')
+        line_count=0
+        with open(f + "\\" + "new_" + str(files), 'a') as new_line:
+            new_line.write("Tile, PathRow, Primary,Secondary" + os.linesep )
+        for lines in open_files:
+            line_count+=1
+            if len(lines)> 10:
+                long_lines = lines.strip('\n')
+                with open(f + "\\" + "new_" + str(files), 'a') as new_files:                
+                    new_files.write(str(long_lines) + os.linesep)
+                    new_files.close()               
+        print file_count, files, "line_count: ", line_count
+    print
+    print "Total txt file count: " , file_count
+    print
+long_lines()
+
+def convert_txt_to_xls():                
+    corrected_texts = glob.glob("output\*.txt")
+    count=0
+    for corrected in corrected_texts:
+        count+=1
+        xls_files = (str(corrected[:-4]) + ".xls")
+        print corrected, " converted to: ", xls_files    
+        arcpy.TableToExcel_tableconversion(corrected, xls_files)
+    print
+    print "Total xls files: ", count
+convert_txt_to_xls()
+
+
+def add_xls_files_to_single_Excel():
+        print
+        print "Step 10 ---------------------------------"
+        xls_files = glob.glob("output/*.xls")
+        sheet_names = []
+        merged_book = xlwt.Workbook()
+        [sheet_names.append(os.path.basename(v)[4:-4]) for k, v in enumerate(xls_files)]
+        print "Merging the xls files as worksheets to a single Excel document."
+        for k, xls_file in enumerate(xls_files):
+                print xls_file , " merged to single Excel."
+                book = xlrd.open_workbook(xls_file)        
+                ws = merged_book.add_sheet(sheet_names[k])
+                for sheetx in range(book.nsheets):                
+                    sheet = book.sheet_by_index(sheetx)
+                    for rx in range(sheet.nrows):                    
+                        for cx in range(sheet.ncols):
+                            ws.write(rx, cx, sheet.cell_value(rx, cx))
+                            merged_book.save("Median_Dates.xls")
+        print "Merging to a single Excel document complete."
+        print
+add_xls_files_to_single_Excel()
+
+def convert_to_xlsx():
+    excel = glob.glob("output/'Median_Dates.xls")
+    xlsx_excel = glob.glob("output/'Median_Dates.xlsx")
+
+    workbook_xls = xlrd.open_workbook(excel)
+    workbook_xlsx = openpyxlWorkbook()
+    print
+    print "Start time: ", strftime('%a, %d %b %Y %H:%M:%S')
+
+
+    count=0
+    for worksheet in workbook_xls.sheets():
+        count+=1
+        number_of_rows = worksheet.nrows
+        number_of_columns = worksheet.ncols
+    for worksheets in workbook_xls.sheet_names():
+        print "Worksheet: ", worksheets , "| number of columns: " , number_of_columns, "| number of rows: ", number_of_rows
+    print "Worksheet total number: ", count
+    print
+    for i in xrange(0, workbook_xls.nsheets):
+        count+=1
+        xls_sheet = workbook_xls.sheet_by_index(i)
+        sheet = workbook_xlsx.active if i == 0 else workbook_xlsx.create_sheet()
+        sheet.title = xls_sheet.name
+        for row in xrange(0, xls_sheet.nrows):
+            for col in xrange(0, xls_sheet.ncols):
+                sheet.cell(row=row + 1, column=col + 1).value = xls_sheet.cell_value(row, col)
+                workbook_xlsx.save(xlsx_excel)
+        print 'xls worksheet: ', sheet.title , '| now converted to xlsx and merged to final xlsx document.'
+    print "Finish 
+```
+
 ### Copy ESRI NCAS Grids 
 ```
 '''
