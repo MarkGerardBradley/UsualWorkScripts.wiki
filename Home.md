@@ -119,3 +119,129 @@ def excel_merge():
     print
 read_extract()
 ```
+
+### Get Latest LandSat Date
+
+```
+'''
+Mark Bradley
+November 2015
+
+Latest_Date.py
+
+Program purpose:
+Enables rapid latest Landsat aquisition date derived from the erv bnd text outputs.
+
+Program use:
+- No editing of the script.
+- First run ERV_Extract.py in same folder as the erv bnd files.
+- Next run Latest_Date.py in same folder as the erv bnd files.
+
+Output:
+Output files in: CurrentWorkingDirectory\Latest_Dates
+
+
+'''
+
+import os, sys, csv, glob, shutil, time, xlwt, xlrd
+from datetime import datetime
+from time import strftime
+
+cwd = os.getcwd()
+log = cwd + '\latest_date_log.txt'
+output = cwd + "\\" +  "Latest_Date"
+read_folder = cwd + "\\" + "Median_Dates"
+filename = output + "\\" + "Latest_Date.txt"
+saved = output + "\Latest_Date.xls"
+
+
+class log_maker:
+    def __init__(self, stdout, filename):
+        self.stdout = stdout
+        self.logfile = file(filename, 'a')
+    def write(self, text):
+        self.stdout.write(text)
+        self.logfile.write(text)
+    def close(self):
+        self.stdout.close()
+        self.logfile.close()
+writer = log_maker(sys.stdout, log)
+sys.stdout = writer
+
+print strftime('%a, %d %b %Y %H:%M:%S')
+ 
+try:
+    
+    if not os.path.exists(read_folder):
+        sys.exit("Error message")
+    else:
+        os.path.exists(read_folder)        
+       
+        if os.path.exists(output):
+            shutil.rmtree(output)
+            print 'Latest_Date folder deleted'
+        if not os.path.exists(output):
+            time.sleep(3)
+            os.makedirs(output)
+        print 'Latest_Date folder created'
+        print
+
+        count=0
+        read_files = glob.glob(read_folder + "/*.txt")
+        with open(filename, "w") as out:
+            count+=1
+            for f in read_files:
+                print count, f
+                count+=1
+                with open(f, "rb") as infile:
+                    out.write(infile.read())
+                    out.close
+        print            
+        print filename, 'created'
+
+        f = open(filename, "r+")
+        d = f.readlines()
+        f.seek(0)
+        count=0
+        f.write("Tile, PathRow, Primary, Secondary" + os.linesep )
+        for i in d:
+            count+=1
+            if len(i) < 33:
+                f.write(i)
+        print
+        count1 = count
+        print count1, "lines read in", filename
+        f.truncate()
+        f.close()
+        f = open(filename, "r+")
+        d = f.readlines()
+        f.seek(0)
+        count=0
+        for i in d:
+            count+=1
+        count2 = count
+        print count2, 'clean lines written in ', filename
+        f.close()
+        print
+
+        workbook = xlwt.Workbook()
+        count4=0
+        for tile_texts in glob.glob(output + "/*.txt"):        
+            count4+=1
+            print tile_texts, 'processed...'
+            (file_path, file_name) = os.path.split(tile_texts)
+            (file_short_name, file_extension) = os.path.splitext(file_name)
+            worksheet = workbook.add_sheet(file_short_name)
+            reader = csv.reader(open(tile_texts, 'rb'))
+            for rowx, row in enumerate(reader):
+                for colx, value in enumerate(row):
+                    worksheet.write(rowx, colx, value)
+        workbook.save(saved)        
+        print saved, '\n',\
+              strftime('%a, %d %b %Y %H:%M:%S')
+        print
+  
+except:
+    print "Error: first run the ERV_Extract.py script!"
+
+```
