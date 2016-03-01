@@ -1,4 +1,4 @@
-### **Extract ERMapper Vector Path/Row Dates **
+### Extract ERMapper Vector Path/Row Dates 
 ```
 '''
 Mark Bradley
