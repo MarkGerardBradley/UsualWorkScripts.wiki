@@ -275,10 +275,6 @@ TILES = ['sd52', 'sd53', 'se51', 'sd54' ,'se52', # 28 NCAS Tiles
          'si51', 'si53', 'si54', 'si55', 'si56',
          'sj54', 'sj55', 'sk55']
 
-##EPOCHS = ['15', '14', '13', '12', '11', '10', '09', # 89 to NIR_16_14
-##          '08', '07', '06', '05', '04', '02', '00',
-##          '98', '95', '92', '91', '89']
-
 EPOCHS =  ['15', '14', '13', '12', '11', '10', '09', # 72 to NIR_16_14
           '08', '07', '06', '05', '04', '02', '00',
           '98', '95', '92', '91', '89','88', '85', '80', '77', '72']
@@ -652,8 +648,124 @@ if __name__ == '__main__':
     cpn_process(maptile,maptheme,outputdirectory)
 ```
 
-###
+### Move From List
+```
+'''
+Mark Bradley
+Move_from_List.py
 
+Program use:
+Recursively copies files from a directory of one or many folders to a single target folder
+from a text list. First create the file text list then run the script in same folder.
+'''
+TEXT_LIST = 'file_name_list.txt'    # this is the text list of files
+MOVE_LOG = 'move_log.txt' # this is the log file which will be 
+                          # produced in the same folder where this script is run
+SOURCE = r'P:\work\request\scripts\python_bin'
+DESTINATION = r'P:\work\request\scripts\test' 
+############################################################
+import os, shutil, sys
+from datetime import datetime
+from time import strftime
+class log_maker:
+    def __init__(self, stdout, filename):
+        self.stdout = stdout
+        self.logfile = file(filename, 'a')
+    def write(self, text):
+        self.stdout.write(text)
+        self.logfile.write(text)
+    def close(self):
+        self.stdout.close()
+        self.logfile.close()
+writer = log_maker(sys.stdout, MOVE_LOG) 
+sys.stdout = writer
+print '******************************************************************'
+print
+print 'Source directory: ', SOURCE
+print
+print 'Destination directory: ', DESTINATION
+print
+print '******************************************************************'
+print
+print 'Files in text file list to be copied to destination directory.'
+print 'Starting time: ' , strftime('%a, %d %b %Y %H:%M:%S')
+print
+def the_list():
+        with open (TEXT_LIST,'r') as list_of_files:
+             count=0
+             list=[]
+             for lines in list_of_files:
+                 list.sort()
+                 count+=1
+                 clean_lines = lines.rstrip('\n')
+                 print count, clean_lines
+        print
+        print 'Total count of listed files to be copied: ', count
+the_list()
+find_files=[]
+with open(TEXT_LIST) as list_of_files:
+    for row in list_of_files:
+        find_files.append(row.strip())
+print '******************************************************************'
+print
+print 'Where the listed files are found:'
+print
+for root, dirs, files in os.walk(SOURCE):
+    for feature in files:
+        if feature in find_files:
+            print 'File found in: ' + str(root).replace("\n", " ")
+            shutil.copy(os.path.abspath(root+'/'+feature),DESTINATION)
+print            
+print '******************************************************************'
+print
+print 'Verfication that the files have been copied to the destination folder.'
+print
+def check():
+    files = os.listdir(DESTINATION)
+    count=0
+    list=[]
+    for file in files:
+        list.sort()
+        count+=1
+        print count, DESTINATION,': ', file
+    print
+    print 'Total, ', count, 'files copied:'
+    print 'Finishing time: ', strftime('%a, %d %b %Y %H:%M:%S')
+    print
+check()
+```
+
+### Convert Julian Dated Landsat Images to Regular Dates
+```
+Mark Bradley
+JulianDates.py
+
+import datetime
+from glob import glob
+from os import rename
+import os, sys, shutil
+from time import strftime
+class log_maker:
+    def __init__(self, stdout, filename):
+        self.stdout = stdout
+        self.logfile = file(filename, 'a')
+    def write(self, text):
+        self.stdout.write(text)
+        self.logfile.write(text)
+    def close(self):
+        self.stdout.close()
+        self.logfile.close()
+writer = log_maker(sys.stdout, 'JulianDate_to_RegularDate.txt')
+sys.stdout = writer
+for fname in glob('*.jpg'):
+    day = int(fname[13:-9])
+    date = datetime.datetime(2013, 1, 1) + datetime.timedelta(day-1)
+    newFilename = 'LC8_%s.jpg'%date.strftime('%d%m%Y')
+    rename(fname, newFilename[:])
+    print fname , 'now changed to' , newFilename 
+```
+
+### Conditional Probability Tables
 ```
 '''
 Mark Bradley 
