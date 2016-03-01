@@ -1,5 +1,8 @@
 
-[code]
+    
+
+
+
 '''
 Mark Bradley
 
@@ -119,4 +122,4 @@ def excel_merge():
           'Complete:', strftime('%a, %d %b %Y %H:%M:%S')
     print
 read_extract()
-[/code]
+    
