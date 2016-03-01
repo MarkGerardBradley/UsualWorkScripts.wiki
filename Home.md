@@ -2,6 +2,7 @@
 ```
 '''
 Mark Bradley
+ERV_Extract.py
 
 Program Purpose:
 Reads the 28 erv bnd files and extracts the pertinent tile, path, row and dates data
@@ -125,8 +126,6 @@ read_extract()
 ```
 '''
 Mark Bradley
-November 2015
-
 Latest_Date.py
 
 Program purpose:
@@ -140,9 +139,7 @@ Program use:
 Output:
 Output files in: CurrentWorkingDirectory\Latest_Dates
 
-
 '''
-
 import os, sys, csv, glob, shutil, time, xlwt, xlrd
 from datetime import datetime
 from time import strftime
@@ -153,7 +150,6 @@ output = cwd + "\\" +  "Latest_Date"
 read_folder = cwd + "\\" + "Median_Dates"
 filename = output + "\\" + "Latest_Date.txt"
 saved = output + "\Latest_Date.xls"
-
 
 class log_maker:
     def __init__(self, stdout, filename):
@@ -171,7 +167,6 @@ sys.stdout = writer
 print strftime('%a, %d %b %Y %H:%M:%S')
  
 try:
-    
     if not os.path.exists(read_folder):
         sys.exit("Error message")
     else:
@@ -239,9 +234,593 @@ try:
         workbook.save(saved)        
         print saved, '\n',\
               strftime('%a, %d %b %Y %H:%M:%S')
-        print
-  
+        print  
 except:
     print "Error: first run the ERV_Extract.py script!"
 
+```
+
+### Carbon Modelling Tool Grid to GeoTIFF converting script
+```
+# CMT TIFF converting script
+
+# MUST BE RUN ON THE FAT CLIENT FOR Arcpy.da.Walk()
+
+'''
+Mark Bradley 
+CMT_Conversion.py
+
+Program use:
+Run this script in the location where you want to create 28 NCAS folders to
+populate with the 1989-2014 tifs converted from the raw data forst grids.
+
+Script will:
+- Create 28 folders for listed tiles.
+- Reads through the fullcam directory and outputs to respective
+ folders the converted tifs.
+- Uses the same parameters of compression, pyramids and maximum
+  32 bit number, as provided by the ESRI CMT contractors.
+- Outputs a log file called CMT_Grids_to_TIFF_conversion_log.txt.
+
+Note:
+- Parameters and arguments in the script are exact to the ESRI CMT contract - do NOT change!
+- Script may take several hours to run!
+- Update the epoch list as future forest product becomes available.
+- Add/remove NCAS tiles based on requirements, though make sure they're available in the fullcam directory.
+'''
+
+
+log = 'CMT_Grids_to_TIFF_conversion_log.txt'
+
+### GLOBAL CONSTANTS SECTION #####
+TARGET = r"P:\fullcam" #\archive\2014\TM\gis" 
+DESTINATION = r"P:\projects\cmt\CMT_GeoTiffs" # Change destination folder here.
+# Add/Remove tiles and years as necessary to procedure.
+
+
+TILES = ['sd52', 'sd53', 'sd54', 'se51', 'se52', 
+         'se53', 'se54', 'se55', 'sf55', 'sg50',
+         'sg55', 'sg56', 'sh50', 'sh51', 'sh52',
+         'sh53', 'sh54', 'sh55', 'sh56', 'si50',
+         'si51', 'si53', 'si54', 'si55', 'si56',
+         'sj54', 'sj55', 'sk55']
+
+
+EPOCHS = ['15', '14', '13', '12', '11', '10', '09',
+          '08', '07', '06', '05', '04', '02', '00',
+          '98', '95', '92', '91', '89']
+
+###################################
+import os, sys, arcpy
+from datetime import datetime
+from time import strftime
+###################################
+class log_maker: # Log File section
+    def __init__(self, stdout, filename):
+        self.stdout = stdout
+        self.logfile = file(filename, 'w')
+    def write(self, text):
+        self.stdout.write(text)
+        self.logfile.write(text)
+    def close(self):
+        self.stdout.close()
+        self.logfile.close()    # Change log file name if necessary
+writer = log_maker(sys.stdout, log) 
+sys.stdout = writer
+###################################
+
+# DO NOT CHANGE ANYTHING BELOW!!
+
+###################################
+print
+arcpy.env.compression = "LZ77" # ESRI CMT contract compression parameter - do NOT change!
+arcpy.env.pyramid = 'NONE'     # ESRI CMT contract pyramid parameter - do NOT change!
+count=0
+print 'Process started: ', strftime('%a, %d %b %Y %H:%M:%S')
+print
+try:
+    for t in TILES:
+        os.makedirs(t)        
+        input_folders = TARGET + "\\" + t
+       
+        DIRS = TARGET + "\\" + t
+        arcpy.env.overwriteOutput = True
+        arcpy.env.workspace = DIRS
+      
+        walk = arcpy.da.Walk(DIRS, topdown=True, datatype="RasterDataset", type=['GRID'])   
+        for dirpath, dirnames, filenames in walk:
+            if dirpath == input_folders:            
+                for yr in EPOCHS:
+                    count+=1
+                    grids = 'forst' + yr                
+                    infiles = DIRS + "\\" + 'clear_raw' + "\\" + grids
+                    outfiles = DESTINATION + "\\" + t + "\\" + 'forst' + yr + '.tif'
+                    # ESRI CMT contract 10 arguments including maximum 32 bit number - do NOT change!
+                    arcpy.CopyRaster_management(infiles,outfiles,"#","#","-2147483647","NONE","NONE","#","NONE","NONE")
+                    print 'From: ', infiles, ' to ', outfiles, ' Conversion complete: ', strftime('%H:%M:%S')
+    print                
+    print 'Total: ', count, ' tif files converted from ', count, ' grids.' , strftime('%a, %d %b %Y %H:%M:%S')
+    print
+except:
+    print 'Check you given a correct destination - because the fullcam directory will never change.'
+    print 'Or delete the created folders and re-run the script.'
+```
+
+### GDAL Conditional Probability Network Cluster
+```
+'''
+Mark Bradley
+CPN_READ_GRIDS_cluster.py
+
+Purpose:
+Enables the Cluster Server to read the archive raw fullcam clear and reveg forest products and this year's raw
+fullcam clear and reveg products, as arrays, to output text file data on the discrepancies between the datasets.
+
+The output tables have the following naming conventions:
+
+CPN_TABLE_%tile%_%theme%.txt
+
+Example:
+CPN_TABLE_sd52_clear.txt
+
+Within this text file will be 5 columns of data with a space between each column.
+%tile%_%theme%epoch% ones twos seconds count
+
+Example:
+sd52_clear12 702511 832882 125 1
+
+* The ones are the equivalent to the CPN_IN of the past AML
+
+* The twos are the equivalent to the CPN_OUT of the past AML
+
+* The seconds are the cumulative time it took to complete each pair of calculations. 
+
+* The count is the number paired calculations in each theme of the tile.
+  - the purpose of the count is if one expects 21 epochs then 21 is the total count number one must see.
+
+
+How to use this program:
+
+1.) Place this script into a folder.
+2.) Hold SHIFT key down and press right button on mouse.
+3.) Open CMD in folder i.e. "Open command window here".
+4.) Input the following to the CMD: script, output directory, theme and tile.
+
+Follow this example:
+
+At the prompt type: C
+
+Then put in a space after the script name and copy in the directoy of where you put the script.
+Don't forget to preface the directory name with the NCAS server.
+
+CPN_READ_GRIDS_CLUSTER_part1.py \\NCASPAPP002.nisir.local\gis\fullcam
+
+Then type in the theme, which is 'reveg', or 'clear' or 'both' (without the inverted commas) and the tile name.
+
+Example:
+reveg sd52
+
+The full example input would look like this:
+
+CPN_READ_GRIDS_CLUSTER_part1.py \\NCASPAPP002.nisir.local\gis\fullcam\CPN_Compare both sk55
+
+Note: you can't put in a tile name that does not exist in the two input dataset directories. 
+
+Note: add new epochs to the epoch list as we advance into the future. This year's inventory will require a '13' added to the list.
+
+'''
+
+import os, sys, time
+sys.path.append(r"\\NCASPAPP002.nisir.local\lib\software\GIS_Cluster")
+import import_modules 
+######################
+from osgeo import gdal, ogr
+from osgeo.gdalconst import *
+from osgeo.gdalnumeric import *
+import numpy, struct, subprocess
+import numpy as np
+from gdal_calculate import Dataset, Env
+from datetime import datetime
+from time import strftime
+startTime = time.time()
+from time import strftime
+
+def cpn_process(TILES, THEME, cpn_output_folder):
+    EPOCHS = ['13', '12', '11', '10', '09', '08', '07', '06', '05', '04', '02', '00', '98', '95', '92', '91', '89', '88', '85', '80', '77','72'] # add epochs as required.
+    print 'Started: ' , strftime('%a, %d %b %Y %H:%M:%S')
+    count = 0
+    for t in TILES:
+        for th in THEME:
+            print t + " :  " + th
+            if not os.path.isfile(cpn_output_folder + "\\CPN_TABLE_" + t + "_" + th + ".txt"):
+                for ep in EPOCHS:
+                    count+=1
+                    a = Dataset(r"\\NCASPAPP002.nisir.local" + "\\gis\\fullcam" + "\\" + t + "\\" + "clear_raw" + "\\" + th + ep)            
+                    b = Dataset(r"\\NCASPAPP002.nisir.local" + "\\gis\\fullcam\\archive\\2014\\TM\\gis" + "\\" + t + "\\" + "clear_raw" + "\\" + th + ep)           
+                    grid = (a > b) + ((a < b) * 2)
+                    counts = np.array(grid.GetRasterBand(1).ReadAsArray())
+                    ones = np.count_nonzero(counts == 1)
+                    twos = np.count_nonzero(counts > 1)
+                    print count, t + "_" + th + ep , ' ones: ', ones, ' twos: ', twos, 'Seconds: ', time.time() - startTime
+                    text_file = open(cpn_output_folder + "\\CPN_TABLE_" + t + "_" + th + ".txt", "a")
+                    text_file.write(t + "_" + th + ep +(' %i %i %i %i\n' % (ones, twos, time.time() - startTime, count)))
+                    text_file.close()                    
+                    counts = None                
+            else:
+                print str(cpn_output_folder + "\\CPN_TABLE_" + t + "_" + th + ".txt")  + " already exists"
+    print 'Completed: ' , strftime('%a, %d %b %Y %H:%M:%S')
+
+if __name__ == '__main__':
+
+    # This section required for running from command line
+
+    arglist = sys.argv[1:]
+    outputdirectory = arglist[0]
+    maptheme = arglist[1]
+    if maptheme == "both" or maptheme == "BOTH":
+        maptheme = ['clear', 'reveg']
+    elif maptheme == "clear":
+        maptheme = ['clear']
+    elif maptheme == "reveg":
+        maptheme = ['reveg']
+    else:
+        print "theme not recognised, I am about to crash - please ensure option of 'both', 'clear' or 'reveg' used."
+    maptile = arglist[2:]
+
+    print "sys argvs are :" + str(sys.argv[1:])
+    print maptile
+    print outputdirectory
+
+##    # This section Required for running from IDLE
+##
+##    #maptile = ['sd52', 'sd53', 'se51', 'sd54', 'se54', 'sh51', 'sh52', 'sh53', 'sd52', 'sd53', 'se55', 'sf55', 'sg50', 'sg55', 'sg56', 'sh50', 'sh55', 'sh56', 'si50', 'si51', 'si53', 'si54', 'si55', 'si56', 'sj54', 'sj55', 'sk55']
+##    maptile = ['sd52']
+##    maptheme  = ['clear', 'reveg']
+##    outputdirectory = r"\\NCASPAPP002.nisir.local\gis\projects\tool_development\GDAL_work\ClusterWork"
+
+
+    # This is required for both.
+
+    cpn_process(maptile,maptheme,outputdirectory)
+```
+
+###
+
+```
+'''
+Mark Bradley 
+CPN_tables.py
+
+Program purpose:
+* Ends the need for manual data entry to Excel from the tables generated to compare CPN change.
+* First run CPN_READ_GRIDS_cluster.py
+
+Program features:
+* Creates a single Excel document with each CPN compare text file processed into a tile named worksheet.
+* Each time the script is run a new final output Excel document is created. This will ensure the latest version Excel
+  reflects the latest input text table data. We only want one (1) version of Excel document!
+* Will not damage, delete or corrupt the CPN text table data.
+
+Program use:
+* Will run in any folder provided at least one CPN_TABLE_%tile%_%theme%.txt file accompanies this script.
+* Will create a folder called dbf_folder to process the data in if it does not exist.
+* If the dbf_folder exists it will be deleted and a new dbf_folder will be created to process the data in.
+  - this ensures a clean and latest Excel document every time the script is run!
+  - I have set a 3 second delay on writing the new folder so you can see the deletion and re-creation.
+
+Directions:
+- Follow the numbers in the script as each self-explanatory routine will correlate to the steps given below.
+- Note: I have made a verbose print out to the shell which reflects each step. Read the shell.
+
+# 1.a) If directory folder dbf_convert exists it will be deleted
+# 1.b) Creates a new directory folder of dbf_convert
+
+# 2.) Converts all input text files to dbf files.
+# 3.) Adds fields and populates them into all dbf files.
+# 4.) Possible duplicates are removed so each tuple is a unique entry.
+# 5.) The required math of the tables is calculated i.e. the minus: (in - out); and the percent change:(in - out / (in) + (out)) 
+# 6.) Each pair of tiles' tables -- clear and reveg -- are joined to the one table of CPN_TABLE_%tile%_clear_txt.dbf.
+# 7.) Because the reveg tables are now joined to the clear tables the obsolete reveg dbf tables  and reveg xml files are deleted.
+# 8.) Unwanted fields are deleted to create clean tables.
+# 9.) dbf tables are converted to xls files.
+# 10.) xls files are merged to a single Excel and conveniently located where this script is run.
+'''
+
+from __future__ import absolute_import
+try:
+    from cStringIO import StringIO
+except ImportError:
+    from StringIO import StringIO
+import xlrd
+def workbook_to_reader(xlwt_wb):
+    """
+        convert xlwt Workbook instance to an xlrd instance for reading
+    """
+    fh = StringIO()
+    xlwt_wb.save(fh)
+    # prep for reading
+    fh.seek(0)
+    return xlrd.open_workbook(file_contents=fh.read())
+import sys
+sys.path.append(r"C:\Python279\Lib\site-packages\xlwt")
+import xlwt
+import arcpy, glob, shutil, time, xlrd, xlwt, os, os.path
+from arcpy import env
+from datetime import datetime
+from time import strftime
+arcpy.env.overwriteOutput = True
+
+print
+print "Start time: ", strftime('%a, %d %b %Y %H:%M:%S')
+print
+print "Relax"
+print "The Excel document will be here for you!"
+print "--------------------------------------------"
+print
+# 1.a
+if os.path.exists('dbf_convert'):
+    print "Step 1 ---------------------------------"
+    print "Folder -- dbf_convert -- exists and will now be deleted!"
+    shutil.rmtree('dbf_convert')
+# 1.b
+if not os.path.exists('dbf_convert'):
+    time.sleep(3)
+    os.makedirs('dbf_convert')
+    print "Three second delay: folder -- dbf_convert -- now created."
+    dbf_convert = 'dbf_convert'
+# 2
+try:
+    def Convert_txt_to_dbf():
+        extension = "txt"
+        print
+        print "Step 2 ---------------------------------"
+        print "Text file/s now being read."
+        for input_text_file in (f for f in os.listdir(".") if f.endswith(extension)):
+            output_dbf_file = "CPN_TABLE.dbf"
+            arcpy.TableToDBASE_conversion(input_text_file, dbf_convert)
+        print "Text file/s now converted to dbf"        
+    Convert_txt_to_dbf()
+except:
+    print "Oh no, it crashed at the convert the text to dbf stage!"
+# 3
+try:
+    def AddPopulateFields():
+        env.workspace = dbf_convert
+        print
+        print "Step 3 ---------------------------------"
+        print 'Adding and populating tables.'
+        extension = "dbf"
+    #____________________________    
+        field_name1 = "TILE"
+        field_name2 = "UNIQUE"
+        field_name3 = "YEAR"    
+        field_name4 = "CPN_OUT"
+        field_name5 = "CPN_IN"
+        field_name6 = "IN_OUT"
+        field_name7 = "PerChange"
+        field_name8 = "________"
+    #____________________________  
+        for feature_class in (f for f in os.listdir(dbf_convert) if f.endswith(extension) ):
+            print feature_class            
+    #________________________________________________________________________________________      
+            arcpy.AddField_management(feature_class,field_name1,"Text","20","20","","","NULLABLE","NON_REQUIRED","")
+            arcpy.AddField_management(feature_class,field_name2,"Text","20","20","","","NULLABLE","NON_REQUIRED","")
+            arcpy.AddField_management(feature_class,field_name3,"SHORT")
+            arcpy.AddField_management(feature_class,field_name4,"LONG")
+            arcpy.AddField_management(feature_class,field_name5,"LONG")
+            arcpy.AddField_management(feature_class,field_name6,"LONG")
+            arcpy.AddField_management(feature_class,field_name7,"FLOAT")
+            arcpy.AddField_management(feature_class,field_name8,"Text","20","20","","","NULLABLE","NON_REQUIRED","")
+            print "Fields now added."            
+    #________________________________________________________________________________________ 
+        for feature in (f for f in os.listdir(dbf_convert) if f.endswith(extension)):
+            cur = arcpy.UpdateCursor(feature)
+            for row in cur:
+                if ((len(row.Field1))== 12):
+                    row.TILE = (row.Field1[:-8])
+                    cur.updateRow(row)            
+            del row
+        del cur
+        print 'Tile field populated'       
+    #________________________________________________________________________________________
+        for feature in (f for f in os.listdir(dbf_convert) if f.endswith(extension)):
+            cur = arcpy.UpdateCursor(feature)
+            for row in cur:
+                if ((len(row.Field1))== 12):
+                    row.UNIQUE = (row.Field1[:-2])
+                    cur.updateRow(row)            
+            del row
+        del cur
+        print 'Year field populated'
+    #________________________________________________________________________________________        
+        
+        print 'Unique field populated'
+        for feature in (f for f in os.listdir(dbf_convert) if f.endswith(extension)):
+            cur = arcpy.UpdateCursor(feature)
+            for row in cur:
+                if ((len(row.Field1))== 12):
+                    row.YEAR = (row.Field1[10:])
+                    cur.updateRow(row)            
+            del row
+        del cur
+        print 'Unique field populated'
+   #________________________________________________________________________________________
+        
+        for feature in (f for f in os.listdir(dbf_convert) if f.endswith(extension)):
+            cur = arcpy.UpdateCursor(feature)
+            for row in cur:
+                if row.YEAR <= 72  or row.YEAR <= 98:
+                    row.YEAR = row.YEAR + 1900
+                    cur.updateRow(row)            
+            del row
+        del cur
+        print '1900 years processed'
+        
+        for feature in (f for f in os.listdir(dbf_convert) if f.endswith(extension)):
+            cur = arcpy.UpdateCursor(feature)
+            for row in cur:
+                if row.YEAR == 1900 or row.YEAR <= 1970:
+                    row.YEAR = (row.YEAR + 2100) - 2000
+                    cur.updateRow(row)            
+            del row
+        del cur
+        print '2000 years processed'
+    #________________________________________________________________________________________ 
+        for feature in (f for f in os.listdir(dbf_convert) if f.endswith(extension)):
+            cur = arcpy.UpdateCursor(feature)
+            for row in cur:        
+                row.CPN_OUT = (row.Field3)
+                cur.updateRow(row)            
+            del row
+        del cur
+        print 'CPN Out field populated'        
+    #________________________________________________________________________________________ 
+        for feature in (f for f in os.listdir(dbf_convert) if f.endswith(extension)):
+            cur = arcpy.UpdateCursor(feature)
+            for row in cur:        
+                row.CPN_IN = (row.Field2)
+                cur.updateRow(row)            
+            del row
+        del cur
+        print 'CPN IN field populated'        
+    AddPopulateFields()
+except:
+    print "Oh no, it crashed at the create fields and populate them stage!"
+# 4
+try:
+    def RemoveDuplicates():
+        print
+        print "Step 4 ---------------------------------"
+        print 'Deleting any duplicates to ensure clear tabulated data.'
+        features = glob.glob("dbf_convert/*.dbf")
+        for feature in features:
+            arcpy.DeleteIdentical_management(feature, "Field1", "", "0")
+        print 'Completed deleting duplicates to ensure clear tabulated data.'
+    print
+    RemoveDuplicates()
+except:
+    print "Oh no, it crashed at the stage of removing possible duplicates!"
+# 5
+try:
+    def CalculateMinus_andPercentChange():
+        print
+        print "Step 5 ---------------------------------"
+        print 'Calculating the math into the tables.'
+        features = glob.glob("dbf_convert/*.dbf")
+        for feature in features:
+            cur = arcpy.UpdateCursor(feature)
+            for row in cur:
+                row.IN_OUT = (row.CPN_IN)- (row.CPN_OUT)
+                cur.updateRow(row)
+            del row
+        del cur
+        features = glob.glob("dbf_convert/*.dbf")
+        for feature in features:
+            arcpy.CalculateField_management(feature, "PerChange", "[IN_OUT] /( [CPN_IN] + [CPN_OUT])", "VB", "")
+        print 'Calculated the math into the tables.'
+    CalculateMinus_andPercentChange()
+except:
+    print "Oh no, it crashed at the Calculate Minus and Percent Change math calculations stage!"    
+# 6
+try:
+    def TableJoin():
+        print
+        print "Step 6 ---------------------------------"
+        print 'Table join work will start.'
+        features = glob.glob("dbf_convert/*.dbf")
+        for feature in features:
+            trimmed = feature[:-19]
+            tile = feature[22:-14]
+            theme = feature[27:-8]
+            if theme == "clear":
+                clear_theme = theme
+            if theme == "reveg":
+                reveg_theme = theme
+                clear_table = trimmed + "_" + tile + "_" + clear_theme + "_txt" + ".dbf"
+                reveg_table = trimmed + "_" + tile + "_" + reveg_theme + "_txt" + ".dbf"
+                print "Table join on pairs: " , clear_table, "" , reveg_table
+                arcpy.JoinField_management(clear_table, "OID", reveg_table, "OID", "")
+        print "Table joins complete."                
+    TableJoin()
+except:
+    print "Oh no, the Table Joined stage crashed!"
+# 7  
+try:
+    def DeleteUnwantedRevegTables():
+        features = glob.glob("dbf_convert/*reveg_txt.dbf")
+        print
+        print "Step 7 ---------------------------------"
+        print 'Unnecessary reveg dbf and reveg xml files wil be deleted.'
+        for reveg_dbf in features:
+            os.remove(reveg_dbf)
+            features = glob.glob("dbf_convert/*reveg_txt.dbf.xml")
+        for reveg_xml in features:
+            os.remove(reveg_xml)
+        print 'Unnecessary reveg dbf and xml files have been deleted.'
+    DeleteUnwantedRevegTables()    
+except:
+    print "Oh no, the delete unwanted reveg tables stage failed!"
+# 8
+try:
+    def DeleteUnwantedFields():
+        print
+        print "Step 8 ---------------------------------"
+        print "Deleting fields process. Be patient."
+        features = glob.glob("dbf_convert/*.dbf")
+        for feature in features:
+            keep_list = ["OID", "TILE", "UNIQUE", "YEAR", "CPN_OUT", "CPN_IN", "IN_OUT", "PerChange", "________", "UNIQUE_1", "YEAR_1", "CPN_OUT_1", "CPN_IN_1", "IN_OUT_1", "PerChang_1"]
+            fields = arcpy.ListFields(feature)
+            for field in fields:
+                if field.name not in keep_list:
+                    print "Deleted unwanted field name:", feature, field.name
+                    arcpy.DeleteField_management(feature, field.name)
+    print 'Unwanted fields now deleted.'                
+    DeleteUnwantedFields()    
+except:    
+    print 'Oh no, the delete unwanted fields stage has crashed!'
+# 9
+try:
+    def Convert_dbf_to_Excel():
+        arcpy.ImportToolbox("L:/software/arcgis/TOOLS/Excel_and_CSV_Conversion_Tools/ExcelTools/Excel and CSV Conversion Tools.tbx")
+        print
+        print "Step 9 ---------------------------------"
+        features = glob.glob("dbf_convert/*.dbf")
+        for feature in features:
+            print feature
+            CPN_TABLE_txt_dbf = feature
+            CPN_TABLE_txt_xls = feature[:-4] + ".xls"
+            arcpy.TableToExcel_tableconversion(CPN_TABLE_txt_dbf, CPN_TABLE_txt_xls)
+            print "Converting complete."
+    Convert_dbf_to_Excel()
+except:    
+    print 'Oh no, the convert dbf to Excel stage has crashed!'
+    
+
+# 10
+try:   
+    def add_xls_files_to_single_Excel():
+            print
+            print "Step 10 ---------------------------------"
+            xls_files = glob.glob("dbf_convert/*.xls")
+            sheet_names = []
+            merged_book = xlwt.Workbook()
+            [sheet_names.append(os.path.basename(v)[10:-14]) for k, v in enumerate(xls_files)]
+            print "Merging the xls files as worksheets to a single Excel document."
+            for k, xls_file in enumerate(xls_files):
+                    print xls_file , " merged to single Excel."
+                    book = xlrd.open_workbook(xls_file)        
+                    ws = merged_book.add_sheet(sheet_names[k])
+                    for sheetx in range(book.nsheets):                
+                        sheet = book.sheet_by_index(sheetx)
+                        for rx in range(sheet.nrows):                    
+                            for cx in range(sheet.ncols):
+                                ws.write(rx, cx, sheet.cell_value(rx, cx))
+                                merged_book.save("CPN_Compare_Change_Excel.xls")
+            print "Merging to a single Excel document complete."
+    add_xls_files_to_single_Excel()
+    print
+    print "Complete: ", strftime('%a, %d %b %Y %H:%M:%S')
+    print
+except:
+    print "Oh no, adding all the xls files as worksheets to a single Excel has failed!"
 ```
