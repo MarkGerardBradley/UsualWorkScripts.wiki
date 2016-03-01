@@ -418,6 +418,7 @@ Mark Bradley
 CMT_Conversion.py
 
 Program use:
+Produces the GeoTIFFS for the online CMT: http://ncat.climatechange.gov.au/ForestCover/ 
 Run this script in the location where you want to create 28 NCAS folders to
 populate with the 1989-2014 tifs converted from the raw data forst grids.
 
