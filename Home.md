@@ -641,8 +641,11 @@ except:
 
 ### Zonal Statistics
 ```
-
-import arcpy, os, sys, numpy
+'''
+Mark Bradley
+Zonal_Statistics.py
+'''
+import arcpy, os, sys
 from arcpy import env
 from time import strftime
 
