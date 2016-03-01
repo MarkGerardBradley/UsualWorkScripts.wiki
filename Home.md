@@ -240,6 +240,173 @@ except:
 
 ```
 
+### Copy ESRI NCAS Grids 
+```
+'''
+Mark Bradley
+Copy_NCAS_Grids.py
+
+Purpose:
+For copying the FullCAM raw forest product grids to same location as this script.
+
+Output:
+Can copy..
+* all or any tiles
+* any or all themes: forest extent, clearance and reveg
+* all or any years
+
+Creates a log file in same location as script showing what was copied, how many grids and date/time.
+'''
+import arcpy, sys, os, time, shutil
+from datetime import datetime
+from time import strftime
+from arcpy import env 
+arcpy.env.overwriteOutput = True
+
+
+TARGET = r"P:\fullcam" 
+DESTINATION = os.getcwd()
+LOG = 'Copy_Grids.txt' # Change log file name if necessary
+
+TILES = ['sd52', 'sd53', 'se51', 'sd54' ,'se52', # 28 NCAS Tiles
+         'se53', 'se54', 'se55', 'sf55', 'sg50',
+         'sg55', 'sg56', 'sh50', 'sh51', 'sh52',
+         'sh53', 'sh54', 'sh55', 'sh56', 'si50',
+         'si51', 'si53', 'si54', 'si55', 'si56',
+         'sj54', 'sj55', 'sk55']
+
+##EPOCHS = ['15', '14', '13', '12', '11', '10', '09', # 89 to NIR_16_14
+##          '08', '07', '06', '05', '04', '02', '00',
+##          '98', '95', '92', '91', '89']
+
+EPOCHS =  ['15', '14', '13', '12', '11', '10', '09', # 72 to NIR_16_14
+          '08', '07', '06', '05', '04', '02', '00',
+          '98', '95', '92', '91', '89','88', '85', '80', '77', '72']
+
+THEMES = ['clear', 'forst', 'reveg']
+
+class log_maker: # Log File section
+    def __init__(self, stdout, filename):
+        self.stdout = stdout
+        self.logfile = file(filename, 'w')
+    def write(self, text):
+        self.stdout.write(text)
+        self.logfile.write(text)
+    def close(self):
+        self.stdout.close()
+        self.logfile.close()    
+writer = log_maker(sys.stdout, LOG) 
+sys.stdout = writer
+
+
+print 'Process started: ', strftime('%a, %d %b %Y %H:%M:%S')
+print
+
+count_all=0
+for t in TILES:    
+    if not os.path.exists(t):
+        time.sleep(1)
+        os.makedirs(t)
+        print t, 'directory did not exist and now created'
+
+        for th in THEMES:           
+            count=0
+            for yr in EPOCHS:                
+                input_directory = TARGET + "\\" + t + "\\" + 'clear_raw'                
+                raster = TARGET + "\\" + t + "\\" + 'clear_raw' + "\\" + th + yr               
+                arcpy.env.workspace = input_directory
+                raster_list = arcpy.ListRasters("*", "GRID")                             
+                for r in raster_list:                    
+                    if r == raster[26:]:
+                        count_all+=1
+                        count+=1
+                        DEST = DESTINATION + "\\" + t
+                        ins = input_directory + "\\" + r                                    
+                        outs = DEST + "\\" + r                                               
+                        print "Copy grid", ins, "to:", outs
+                        arcpy.CopyRaster_management(ins, outs)                      
+                      
+            print t, th ,"grids copied:", count
+print    
+print "Total grids copied:", count_all, 'Process ended: ', strftime('%a, %d %b %Y %H:%M:%S')
+```
+
+### GDAL Convert ESRI Grids to GeoTiffs
+```
+'''
+Mark Bradley
+GDAL_Convert_ESRI_Grids_to_GeoTiffs.py
+'''
+
+import fnmatch, os, sys, time
+sys.path.append(r"f:\gdal")
+import import_modules # enables module pointing from another directory
+######################
+from osgeo import gdal  
+from osgeo.gdalconst import *  
+import numpy, struct, subprocess # despite gdal having been imported by import_modules
+                                 # it still requires being stated again.
+##############################
+from datetime import datetime
+from time import strftime
+startTime = time.time()
+
+class log_maker:
+    def __init__(self, stdout, filename):
+        self.stdout = stdout
+        self.logfile = file(filename, 'w')
+    def write(self, text):
+        self.stdout.write(text)
+        self.logfile.write(text)
+    def close(self):
+        self.stdout.close()
+        self.logfile.close()
+writer = log_maker(sys.stdout, 'GDAL_Grid_to_Tiff_time_test.txt')
+sys.stdout = writer
+################################
+STATES = ['previous','current']
+TILES  = ['se51', 'sd54', 'se54', 'sh51', 'sh52', 'sh53', 'sd52',
+          'sd53', 'se55', 'sf55', 'sg50', 'sg55', 'sg56', 'sh50',
+          'sh55', 'sh56', 'si50', 'si51', 'si53', 'si54', 'si55',
+          'si56', 'sj54', 'sj55', 'sk55']
+THEME  = ['clear\clear', 'reveg']
+EPOCHS = ['12', '11', '10', '09', '08', '07', '06', '05',
+          '04', '02', '00', '98', '95', '92', '91', '89']
+rootPath = r"f:\gdal\gdal_work"
+print 'Process started', strftime('%a, %d %b %Y %H:%M:%S')
+count=0
+for root, dirs, files in os.walk(rootPath):
+    for filename in fnmatch.filter(files, 'w*.adf'): # fnmatch and filter to get the pattern
+        count+=1
+        grids = (os.path.join(root, filename))
+        src_ds = gdal.Open(grids)
+        clear = "clear\clear"
+        reveg = "reveg"
+        if clear in grids or reveg in grids:          
+            grids = grids.replace('\w001001.adf','')
+            grids = grids.replace('\w001001x.adf','')
+            for st in STATES:
+                for t in TILES:
+                    for th in THEME:                        
+                        for ep in EPOCHS:
+                                if st in grids:
+                                    if t in grids:
+                                        if th in grids:
+                                            if ep in grids:
+                                                dst_ds = rootPath + "\\" + st + "_" + t + "_" + th + ep + ".tif"
+                                                dst_ds = dst_ds.replace('clear\clear','clear')
+                                                printdst_ds = dst_ds                                                
+                                                format = "Gtiff" # http://www.gdal.org/frmt_various.html
+                                                driver = gdal.GetDriverByName(format)
+                                                dst_ds = driver.CreateCopy(dst_ds, src_ds, 0, options = ['COMPRESS=LZW']) # http://linfiniti.com/2011/05/gdal-efficiency-of-various-compression-algorithms/                                           
+                                                b = os.stat(printdst_ds).st_size
+                                                mb = float(b/(1000000.00))
+                                                print count, 'Converted from : ', grids, " to: ", printdst_ds, ' Time: ', time.time() - startTime, 'seconds ' + "|" + ' MByte size: ' , mb
+                                                dst_ds = None
+                                                src_ds = None        
+print 'Total: ', count, ' grids converted', strftime('%a, %d %b %Y %H:%M:%S')
+```
+
 ### Carbon Modelling Tool Grid to GeoTIFF converting script
 ```
 # CMT TIFF converting script
