@@ -371,10 +371,10 @@ clean_filenames()
 Mark Bradley
 Timer.py
 
-This preface can be used to set up a data and time starter for any python script.
-Change the SATRT data and time to somewhere in the future.
+This preface can be used to set up a date and time starter for any python script.
+Change the START date and time to somewhere in the future.
 Right click script and run and see what it does in the DOS window.
-This script is best for CMD based waiting.
+This script is best for CMD based waiting so users can watch the progress.
 '''
 
 import os, glob, sys, datetime, time
@@ -382,6 +382,8 @@ START = datetime.datetime(2016, 9, 27, 11, 6, 00) # change your data and time he
 sys.path.append(r"\\NCASPAPP002.nisir.local\lib\software\GIS_Cluster\tqdm-1.0")
 import tqdm
 from tqdm import *
+
+# DO STUFF HERE AND INITIATE THE TIMER!!
 
 print "Starting..."
 while datetime.datetime.now() < START:            # date.datetime.now = this current date and time. 
@@ -391,8 +393,6 @@ while datetime.datetime.now() < START:            # date.datetime.now = this cur
      print "Current time: ", wait , "Count down: ", count_down
      for item in tqdm(range(59)):                 # set to 59 seconds, because this and the previous 1 second makes a minute!  
          time.sleep(1)
-
-         # DO STUFF HERE!!
 ```
 
 ### Iterate Through FullCAM Directories
