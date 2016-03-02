@@ -595,6 +595,95 @@ for item in glob.glob(TARGET):
 print 'Total lines: ', line_count - file_count, '|','Finished: ' , strftime('%a, %d %b %Y %H:%M:%S')
 ```
 
+### Zips
+```
+'''
+Mark Bradley
+unzip_extract_files.py
+
+Purpose:
+* Extracts all files from zips to same folder.
+* Creates a Zip_Extract_Log.txt log file of the extracted zips with date and time.
+
+Use:
+* Copy this unzip_extract_files.py to a folder with zip files and run.
+
+'''
+
+import os, sys, zipfile, fnmatch
+from datetime import datetime
+from time import strftime
+class log_maker:
+    def __init__(self, stdout, filename):
+        self.stdout = stdout
+        self.logfile = file(filename, 'a')
+    def write(self, text):
+        self.stdout.write(text)
+        self.logfile.write(text)
+    def close(self):
+        self.stdout.close()
+        self.logfile.close()
+writer = log_maker(sys.stdout, 'Zip_Extract_Log.txt')
+sys.stdout = writer
+print
+print 'Start time: ', strftime('%a, %d %b %Y %H:%M:%S')
+print
+cwd = os.getcwd()
+pattern = '*.zip'
+for root, dirs, files in os.walk(cwd):  
+    for filename in fnmatch.filter(files, pattern):
+        print 'Extracted: ', (os.path.join(root, filename))
+        zipfile.ZipFile(os.path.join(root, filename)).extractall(cwd)     
+print
+
+
+'''
+Mark Bradley
+unzip_to_folders.py
+
+Purpose:
+* Unzips all zips to have the same folder name as the zip.
+* Creates a Zip_Folder_Log.txt log file of the zipped and unzipped with date and time.
+* Will not over-write existing unzipped folders.
+
+Use:
+* Copy this unzip_to_folders.py to a folder with zip files and run.
+'''
+
+import os, glob, sys, zipfile
+from datetime import datetime
+from time import strftime
+class log_maker:
+    def __init__(self, stdout, filename):
+        self.stdout = stdout
+        self.logfile = file(filename, 'a')
+    def write(self, text):
+        self.stdout.write(text)
+        self.logfile.write(text)
+    def close(self):
+        self.stdout.close()
+        self.logfile.close()
+writer = log_maker(sys.stdout, 'Zip_Folder_Log.txt')
+sys.stdout = writer
+print
+print 'Start time: ', strftime('%a, %d %b %Y %H:%M:%S')
+print
+zip_files = glob.glob('*.zip')
+for zip_filename in zip_files:
+    unzipped = str(zip_filename[:-4])
+    if not os.path.exists(unzipped):    
+        dir_name = os.path.splitext(zip_filename)[0]
+        os.mkdir(dir_name)
+        zip_handler = zipfile.ZipFile(zip_filename, "r")
+        zip_handler.extractall(dir_name)
+        print zip_filename, " unzipped!"
+    if os.path.exists(unzipped):
+        print "Folder: ", unzipped, "- exists!"
+print
+print 'End time: ', strftime('%a, %d %b %Y %H:%M:%S')
+print
+```
+
 ### Timer for CMD
 ```
 '''
