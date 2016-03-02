@@ -240,6 +240,517 @@ except:
 
 ```
 
+### Add Folder Names to Shapefiles
+```
+'''
+Mark Bradley
+AddFolderNamesToShapefiles.py
+
+Program use:
+- Iterates over many folders and adds folder name to shapefiles on whatever field name you want.
+
+How to use:
+- Run script anywhere you like.
+- Set the DIRECTORY to where you have your shapefiles to process. 
+- Change the FIELDNAME to whatever you want.
+
+'''
+import arcpy, os
+from datetime import datetime
+from time import strftime
+from arcpy import env 
+arcpy.env.overwriteOutput = True
+
+DIRECTORY = r"target\\" # make a folder called target and copy shapefile into it.
+FIELDNAME = "add_your_name_here"
+
+def add_fieldnames_and_populate_with_foldernames():
+    print "Start time: ", strftime('%a, %d %b %Y %H:%M:%S')
+    print
+    print
+    countA=0
+    for dirpath, dirnames, filenames in os.walk(DIRECTORY):
+        countA+=1
+        foldername = dirpath[8:]
+        env.workspace = DIRECTORY + "//" + foldername
+        shapes = arcpy.ListFeatureClasses("*", "all")
+        countB=0
+        for shape in shapes:    
+            countB+=1
+            print 'foldername: ', foldername, 'contains', 'shapefile:', shape
+            arcpy.AddField_management(shape,FIELDNAME,"Text","20","20","","","NULLABLE","NON_REQUIRED","")
+            arcpy.CalculateField_management("" + shape, FIELDNAME, foldername , "PYTHON", "")
+            
+    print
+    print 'Total:', countA, 'foldernames'
+    print
+    print "Complete: ", strftime('%a, %d %b %Y %H:%M:%S')
+add_fieldnames_and_populate_with_foldernames()
+```
+
+### Add Field Name and Populate Rows with Folder Names
+```
+'''
+Program use:
+- Iterates over many folders and adds folder name to shapefiles on whatever field name you want.
+
+How to use:
+- Run script anywhere you like.
+- Set the DIRECTORY to where you have your shapefiles to process. 
+- Change the FIELDNAME to whatever you want.
+
+The directory structure will need to be changed to suit your requirements.
+
+'''
+import arcpy, os
+from datetime import datetime
+from time import strftime
+from arcpy import env 
+arcpy.env.overwriteOutput = True
+
+CWD = os.getcwd()
+DIRECTORY = "target"
+FIELDNAME1 = "name_here1"
+FIELDNAME2 = "name_here2"
+
+def add_fieldnames_and_populate_with_foldernames():
+    print "Start time: ", strftime('%a, %d %b %Y %H:%M:%S')
+    countA=0
+    for dirpath, dirnames, filenames in os.walk(DIRECTORY):
+        countA+=1
+        foldername = dirpath[7:]       
+        env.workspace = DIRECTORY + '\\' + foldername
+        work = env.workspace
+        fc_tables = arcpy.ListFeatureClasses()
+        for fc in fc_tables:
+            print FIELDNAME1, CWD + "\\" + work, fc
+            arcpy.AddField_management(fc,FIELDNAME1,"TEXT")
+            arcpy.CalculateField_management(fc, FIELDNAME1, foldername, "PYTHON")
+            print FIELDNAME2, CWD + "\\" + work, fc
+            arcpy.AddField_management(fc,FIELDNAME2,"Text")
+            arcpy.CalculateField_management(fc, FIELDNAME2, '"' + fc[:-4] + '"', "PYTHON", "")         
+    print
+    print 'Total:', countA, 'foldernames'
+    print
+    print "Complete: ", strftime('%a, %d %b %Y %H:%M:%S')
+add_fieldnames_and_populate_with_foldernames()
+```
+
+### Clean File Names to Enable Further Script Processing
+```
+'''
+Mark Bradley
+Clean_Filenames.py
+
+Will clean unwanted characters out of files such as hyphens and spaces.
+Add new replace commands as required. 
+'''
+import os, sys
+from os import rename
+
+directory = (r'Your_directory_here') # change directory here.
+
+def clean_filenames:   
+   with open("files_list.txt", "w") as a: 
+       for path, subdirs, files in os.walk(directory):
+          for filename in files:
+              f = os.path.join(path, filename)
+              print 'before!', f              
+              one = filename.replace(" ","_") # Add/change characters here.
+              two = one.replace("._", "_")
+              three = two.replace("-", "_")
+              f2 = os.path.join(path, three)
+              print 'after!', f2
+              os.rename(f, f2)
+clean_filenames()
+```
+
+### Timer for CMD
+```
+'''
+Mark Bradley
+Timer.py
+
+This preface can be used to set up a data and time starter for any python script.
+Change the SATRT data and time to somewhere in the future.
+Right click script and run and see what it does in the DOS window.
+This script is best for CMD based waiting.
+'''
+
+import os, glob, sys, datetime, time
+START = datetime.datetime(2016, 9, 27, 11, 6, 00) # change your data and time here - year, month, day, minutes and seconds.
+sys.path.append(r"\\NCASPAPP002.nisir.local\lib\software\GIS_Cluster\tqdm-1.0")
+import tqdm
+from tqdm import *
+
+print "Starting..."
+while datetime.datetime.now() < START:            # date.datetime.now = this current date and time. 
+     wait = datetime.datetime.now()
+     time.sleep(1)                                # set to 1 second
+     count_down = START - wait
+     print "Current time: ", wait , "Count down: ", count_down
+     for item in tqdm(range(59)):                 # set to 59 seconds, because this and the previous 1 second makes a minute!  
+         time.sleep(1)
+
+         # DO STUFF HERE!!
+```
+
+### Iterate Through FullCAM Directories
+```
+'''
+Mark Bradley
+Go_Through_FullCam_Directories
+Will iterate through the fullcam folders on tile, theme and epoch.
+Can be reused for any need where processing such combinations are required.
+'''
+
+import arcpy, sys, os, time
+from datetime import datetime
+from time import strftime
+from arcpy import env 
+arcpy.env.overwriteOutput = True
+
+DIRECTORY = r"P:\fullcam\archive\2014\TM\gis" # you could use os.getcwd and concatenate to folders ect
+arcpy.CheckOutExtension("spatial") # calls license
+arcpy.env.snapRaster = "P:\\lib\\dem\\aus" # sets window
+arcpy.env.cellSize = 0.00025 # explicit cell size if 25m is required.
+
+easi_25 = r"P:\lib\easi\easi25" # if easi correction is needed.
+easi_25_name = "easi25" # if easi correction is needed.
+
+print "Start time: ", strftime('%a, %d %b %Y %H:%M:%S')
+
+### GLOBAL CONSTANTS SECTION #####
+TARGET = r"P:\fullcam\archive\2014\TM\gis" #\archive\2014\TM\gis" 
+DESTINATION = r"P:\projects\vat_output\scripts\work" # Change destination folder here.
+# Add/Remove tiles and years as necessary to procedure.
+TILES = ['se51', 'sd54', 'se54', 'sh51', 'sh52', 'sh53', 'sd52', 'sd53', 'se55', 'sf55', 'sg50', 'sg55', 'sg56', 'sh50', 'sh55', 'sh56', 'si50', 'si51', 'si53', 'si54', 'si55', 'si56', 'sj54', 'sj55', 'sk55']
+THEME = ['clear', 'reveg', 'xclear', 'xreveg']
+EPOCHS = ['14', '13', '12', '11', '10', '09', '08', '07', '06', '05', '04', '02', '00', '98', '95', '92', '91', '89', '88', '85', '80', '77', '72']
+###################################
+count=0
+print 'Process started: ', strftime('%a, %d %b %Y %H:%M:%S')
+print
+
+for th in THEME:
+    if os.path.exists(th):
+        shutil.rmtree(th)        
+    if not os.path.exists(th):
+        time.sleep(1)
+        os.makedirs(th)        
+    print
+    print th, 'directory did not exist and now created'       
+    for t in TILES:
+        for yr in EPOCHS:                  
+            input_directory = TARGET + "\\" + t + "\\" + th
+            DIRS = TARGET + "\\" + t
+            arcpy.env.workspace = input_directory
+            raster_list = arcpy.ListRasters("*", "GRID")
+            for r in raster_list:
+                count+=1
+                if r == th + yr:
+                    tr = t + r
+                    print tr
+
+                    # do stuff here
+                                      
+print 'Process started: ', strftime('%a, %d %b %Y %H:%M:%S')
+```
+
+### Join Table
+```
+'''
+Mark Bradley
+JoinTable.py
+
+* Code snippet
+- Will join a shapefile or dbf table in ArcGIS on a unique key, in this example OID
+'''
+
+def TableJoin():
+    try:
+        print 'Table join work will take time. Be patient.'
+        features = glob.glob("dbf_convert/dbf_files/*.dbf") # change directory here
+        for feature in features:
+            print "Processing ...wait."            
+            trimmed = feature[:-14]            
+            field = 'FIELD1'
+            values = [row[0] for row in arcpy.da.SearchCursor(feature,(field))]
+            for v in values:                
+                tile = v[:-8]
+                theme = v[5:-2]                             
+                if theme == "clear":
+                    clear_theme = theme
+                if theme == "reveg":
+                    reveg_theme = theme
+                    clear_table = trimmed + tile + "_" + clear_theme + ".dbf"
+                    reveg_table = trimmed + tile + "_" + reveg_theme + ".dbf"
+                    arcpy.JoinField_management(clear_table, "OID", reveg_table, "OID", "")                    
+    except:
+        print "Failed to join."                    
+TableJoin()
+```
+
+### List Shapefiles' Fields to Text and Convert to Excel
+```
+'''
+Mark Bradley
+ListShapefilesFieldsToTextConvertToExcel.py
+'''
+import arcpy, os, glob
+from os import listdir
+from os.path import isfile, join
+from arcpy import env
+import xlwt, xlrd
+arcpy.env.overwriteOutput = True
+
+DIRECTORY = r"target\\" # change name of target folder to what you want.
+list_fields_text = "list_fields.txt"
+
+for dirpath, dirnames, filenames in os.walk(DIRECTORY):
+    foldername = dirpath[8:]
+    env.workspace = DIRECTORY + "//" + foldername
+    shapes = arcpy.ListFeatureClasses("*", "all")
+    for shape in shapes:
+        fieldList = arcpy.ListFields(shape)
+        fieldnamelist = ""
+        for field in fieldList:
+            fieldnamelist = fieldnamelist + "_" + field.name
+        setone = (str(foldername) + "," + str(shape) + "," + str(fieldnamelist))
+        print setone
+        with open(list_fields_text, "a") as a:
+            a.write (str(foldername) + "," + str(shape) + "," + str(fieldnamelist))
+            a.write(str()+ os.linesep)
+            a.close()
+mypath = "."
+textfiles = [ join(mypath,f) for f in listdir(mypath) if isfile(join(mypath,f)) and '.txt' in  f]
+print 'wait...'
+def is_number(s):
+    try:
+        float(s)
+        return True
+    except ValueError:
+        return False
+for textfile in textfiles:
+    f = open(textfile, 'r+')
+    row_list = []
+    for row in f:
+        row_list.append(row.split(','))
+    column_list = zip(*row_list)
+    workbook = xlwt.Workbook()
+    worksheet = workbook.add_sheet('Sheet1')
+    i = 0
+    for column in column_list:
+        for item in range(len(column)):
+            value = column[item].strip()
+            if is_number(value):
+                worksheet.write(item, i, float(value))
+            else:
+                worksheet.write(item, i, value)
+        i+=1
+    workbook.save(textfile.replace('.txt', '.xls'))
+print 'Excel output complete'
+```
+
+### Make 37 NCAS Tile Folders
+```
+'''
+Mark Bradley
+Make_37_NCAS_Tile_Folders
+
+Code Snippet:
+Run in directory where you want to create 25 NCAS (NIR + Priority RL) Tiles.
+'''
+
+import os
+
+TILES = ['sd52', 'sd53', 'sd54', 'se51', 'se52', 'se53',
+         'se54', 'se55', 'sf50', 'sf51', 'sf52', 'sf53',
+         'sf54', 'sf55', 'sg50', 'sg51', 'sg52', 'sg53',
+         'sg54', 'sg55', 'sg56', 'sh50', 'sh51', 'sh52',
+         'sh53', 'sh54', 'sh55', 'sh56', 'si50', 'si51',
+         'si53', 'si54', 'si55', 'si56', 'sj54', 'sj55',
+         'sk55']
+for t in TILES:
+    os.mkdir(t)
+    print 'done'
+```
+
+### Climate Month Mean
+```
+'''
+Mark Bradley
+Climate_Month_Mean.py
+'''
+print
+print 'wait...'
+import arcpy, sys, os, shutil, time
+from datetime import datetime
+from time import strftime
+from arcpy import env
+from arcpy.sa import *
+arcpy.CheckOutExtension("Spatial")
+arcpy.env.overwriteOutput = True 
+class log_maker:
+    def __init__(self, stdout, filename):
+        self.stdout = stdout
+        self.logfile = file(filename, 'a')
+    def write(self, text):
+        self.stdout.write(text)
+        self.logfile.write(text)
+    def close(self):
+        self.stdout.close()
+        self.logfile.close()
+writer = log_maker(sys.stdout, 'month_long_term_average.txt')
+sys.stdout = writer
+
+print
+print "Start time: ", strftime('%a, %d %b %Y %H:%M:%S')
+print
+
+input_path = os.getcwd()
+output = input_path + "\\" + "month_mean"
+
+if os.path.exists(output):
+    shutil.rmtree(output)
+    print output, 'removed.'
+if not os.path.exists(output):
+    time.sleep(3)
+    os.makedirs(output)
+    print output, 'created for input of month long term grids.'
+    print
+
+snap_raster_loc = r"f:/ncas/aus"
+cell_size = "0.01"
+arcpy.env.snapRaster = snap_raster_loc
+arcpy.env.extent = snap_raster_loc
+arcpy.env.cellSize = cell_size    
+month_rasters = output
+arcpy.env.workspace = month_rasters
+
+
+months = ['01', '02', '03', '04', '05',
+          '06', '07', '08', '09', '10',
+          '11', '12']
+
+for month in months:
+    input_path = os.getcwd()
+    arcpy.env.workspace = input_path
+    rasterset = arcpy.ListRasters("**" + month,"grid")
+    count=0
+    for rasters in rasterset:
+        count+=1
+        theme = rasters[:-4]
+    if rasters.endswith("12"):                       
+        mean_raster = CellStatistics(rasterset, "MEAN", "DATA")            
+        mean_raster.save(output + "//" + theme + '12')
+        print count, 'grids calculated for December long term average created.'
+        print
+    if rasters.endswith("11"):                       
+        mean_raster = CellStatistics(rasterset, "MEAN", "DATA")            
+        mean_raster.save(output + "//" + theme + '11')
+        print count, 'grids calculated for November long term average created.'
+        print
+    if rasters.endswith("10"):                       
+        mean_raster = CellStatistics(rasterset, "MEAN", "DATA")            
+        mean_raster.save(output + "//" + theme + '10')
+        print count, 'grids calculated for October long term average created.'
+        print
+    if rasters.endswith("09"):                       
+        mean_raster = CellStatistics(rasterset, "MEAN", "DATA")            
+        mean_raster.save(output + "//" + theme + '09')
+        print count, 'grids calculated for September long term average created.'
+        print
+    if rasters.endswith("08"):                       
+        mean_raster = CellStatistics(rasterset, "MEAN", "DATA")            
+        mean_raster.save(output + "//" + theme + '08')
+        print count, 'grids calculated for August long term average created.'
+        print
+    if rasters.endswith("07"):                       
+        mean_raster = CellStatistics(rasterset, "MEAN", "DATA")            
+        mean_raster.save(output + "//" + theme + '07')
+        print count, 'grids calculated for July long term average created.'
+        print
+    if rasters.endswith("06"):                       
+        mean_raster = CellStatistics(rasterset, "MEAN", "DATA")            
+        mean_raster.save(output + "//" + theme + '06')
+        print count, 'grids calculated for June long term average created.'
+        print
+    if rasters.endswith("05"):                       
+        mean_raster = CellStatistics(rasterset, "MEAN", "DATA")            
+        mean_raster.save(output + "//" + theme + '05')
+        print count, 'grids calculated for May long term average created.'
+        print
+    if rasters.endswith("04"):                       
+        mean_raster = CellStatistics(rasterset, "MEAN", "DATA")            
+        mean_raster.save(output + "//" + theme + '04')
+        print count, 'grids calculated for April long term average created.'
+        print
+    if rasters.endswith("03"):                       
+        mean_raster = CellStatistics(rasterset, "MEAN", "DATA")            
+        mean_raster.save(output + "//" + theme + '03')
+        print count, 'grids calculated for March long term average created.'
+        print
+    if rasters.endswith("02"):                       
+        mean_raster = CellStatistics(rasterset, "MEAN", "DATA")            
+        mean_raster.save(output + "//" + theme + '02')
+        print count, 'grids calculated for February long term average created.'
+        print
+    if rasters.endswith("01"):                       
+        mean_raster = CellStatistics(rasterset, "MEAN", "DATA")            
+        mean_raster.save(output + "//" + theme + '01')
+        print count, 'grids calculated for January long term average created.'
+        print
+print 'All long term average month grids now created.'
+print
+print "End time: ", strftime('%a, %d %b %Y %H:%M:%S')
+print
+    
+```
+
+### Update Geodatabase Example
+```
+'''
+Mark Bradley
+Update_Geodatabase.py
+Updates rows in Plantings of tax geodatabase
+'''
+import os, sys, arcpy, arcgisscripting # import modules
+gp = arcgisscripting.create(10.1)
+from datetime import datetime
+from time import strftime
+rows = arcpy.UpdateCursor("P://fire//projects//backup//tax_claims_fixed.gdb//Plantings")
+count = 0
+list = []
+edit1 = "The "
+edit2 = "s"
+edit3 = " Energy Ltd."
+list.sort()
+for row in rows:
+    count += 1
+    if ((row.property) == 'Meadow'):
+        row.property = (edit1 + row.property + edit2)
+        rows.updateRow(row)
+        print 'row', count, ' processed', strftime('%a, %d %b %Y %H:%M:%S')
+    else:
+        ((row.property) == 'The Meadows')
+        row.property = row.property
+        rows.updateRow(row)
+        print  'row', count, ' processed', strftime('%a, %d %b %Y %H:%M:%S')
+del row
+list.sort()
+for row in rows:
+    count += 1
+    if ((row.claim) == 'Woodside'):
+        row.claim = (row.claim + edit3)
+        rows.updateRow(row)
+        print 'row', count, ' processed', strftime('%a, %d %b %Y %H:%M:%S')            
+    if ((row.claim) == 'Woodside Energy Ltd.'):
+        row.claim = row.claim
+        rows.updateRow(row)
+        print 'row', count, ' processed', strftime('%a, %d %b %Y %H:%M:%S')
+```
+
 ### Reading Text to Output Excel
 ```
 from __future__ import absolute_import
