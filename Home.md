@@ -343,7 +343,7 @@ Mark Bradley
 Clean_Filenames.py
 
 Will clean unwanted characters out of files such as hyphens and spaces.
-Add new replace commands as required. 
+Add new replace commands as required. Can be used on shapefiles too.
 '''
 import os, sys
 from os import rename
@@ -364,6 +364,148 @@ def clean_filenames:
               os.rename(f, f2)
 clean_filenames()
 ```
+
+### More Shapefile Stuff
+```
+'''
+Mark Bradley
+Code snippets
+'''
+# splits table on a unique set of values.
+# to be able to use unique sets to split a table you first need to create a unique set field.
+# in this example sd52_clear and sd52_reveg is a unique set of epoochs 72 to 12
+
+extention = ".dbf"
+dbf_convert = "folder you are working in!"
+def SplitTable():
+    try:
+       arcpy.env.overwriteOutput = True
+       extension = "dbf"
+       print "Split table work to start."
+       for dbf_input_table in (f for f in os.listdir(dbf_convert) if f.endswith(extension)):
+           field = 'UNIQUE'
+           values = [row[0] for row in arcpy.da.SearchCursor(dbf_input_table,(field))]
+           attribute_types = set(values)
+           for attribute in attribute_types:
+               where_clause = (""" "UNIQUE" = '""" + attribute + """'""") 
+               out_feature_class = dbf_files + "\\" + str(attribute) + ".dbf"
+               arcpy.TableSelect_analysis(dbf_input_table, out_feature_class, where_clause)
+       print "Split table work complete."
+    except:
+        print "Oh no, it crashed at the Split Table stage!"
+SplitTable()
+
+# runs through a field and removes duplicates thereby removing
+# corresponding rows across all of the table/s fields.
+
+
+def RemoveDuplicates():
+    try:
+        arcpy.env.overwriteOutput = True
+        print 'Deleting any duplicates to ensure clear tabulated data.'
+        features = glob.glob("dbf_convert/dbf_files/*.dbf") # change folder here.
+        for feature in features:
+            arcpy.DeleteIdentical_management(feature, "Field1", "", "0")
+        print 'Completed deleting duplicates to ensure clear tabulated data.'
+    except:
+        print "Oh no, it crashed at the stage of removing possible duplicates!"
+RemoveDuplicates()
+
+'''
+Two examples of updating rows in dbf.
+'''
+
+try:
+    extention = ".dbf"
+
+  # typical update of rows of one field's values to another.
+    
+    def PopulateRows():
+        for feature in (f for f in os.listdir(dbf_convert) if f.endswith(extension)):
+            cur = arcpy.UpdateCursor(feature)
+            for row in cur:        
+                row.CPN_OUT = (row.Field3)
+                cur.updateRow(row)            
+            del row
+        del cur
+
+ # an example of equal and less than to change values.
+ 
+        for feature in (f for f in os.listdir(dbf_convert) if f.endswith(extension)):
+        cur = arcpy.UpdateCursor(feature)
+        for row in cur:
+            if row.YEAR == 1900 or row.YEAR <= 1970:
+                row.YEAR = (row.YEAR + 2100) - 2000
+                cur.updateRow(row)            
+            del row
+        del cur
+except:
+    print "Failed to update your rows."
+
+
+# in this example minus and percent are being calculated.
+# for simple addition and subtraction the field calculator is not needed. 
+
+
+def CalculateMinus_andPercentChange():
+    try: 
+        arcpy.env.overwriteOutput = True
+        print 'Calculating the math into the tables.'
+        features = glob.glob("dbf_convert/dbf_files/*.dbf") # change path/location here.
+        for feature in features:
+            cur = arcpy.UpdateCursor(feature)
+            for row in cur:
+                row.IN_OUT = (row.CPN_IN)- (row.CPN_OUT)
+                cur.updateRow(row)
+            del row
+        del cur
+        features = glob.glob("dbf_convert/dbf_files/*.dbf")
+        for feature in features:
+            arcpy.CalculateField_management(feature, "PerChange", "[IN_OUT] /( [CPN_IN]+ [CPN_OUT]) * 100", "VB", "")
+        print 'Calculated the math into the tables.'
+    except:
+        print "Oh no, it crashed at the Calculate Plus/Minus and Percent Change math calculations stage!"
+CalculateMinus_andPercentChange()
+```
+
+### ArcPy.da.Walk()
+```
+'''
+Mark Bradley
+Snippets
+Requires ArcGIS10.1 with Service Pack 1 installed, or ArcGIS10.2 or ArcGIS10.3
+
+See:
+http://resources.arcgis.com/en/help/main/10.1/index.html#//018w00000023000000
+
+'''
+
+import arcpy
+
+# grids
+# method 1
+
+workspace = r'your_input_directory'
+
+walk = arcpy.da.Walk(workspace, topdown=True, datatype="RasterDataset", type=['GRID'])   
+for dirpath, dirnames, filenames in walk:
+
+# method 2
+for dirpath, dirnames, filenames in arcpy.da.Walk(workspace, topdown=True, datatype="RasterDataset", type=['GRID'])   
+
+'''
+or...
+'''
+
+# polygons
+# method 1
+walk = arcpy.da.Walk(workspace,datatype="FeatureClass",type="Polygon"):
+for dirpath, dirnames, filenames in walk:
+    
+# method 2
+for dirpath, dirnames, filenames in arcpy.da.Walk(workspace,datatype="FeatureClass",type="Polygon"):
+```
+
 
 ### Timer for CMD
 ```
