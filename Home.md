@@ -506,6 +506,94 @@ for dirpath, dirnames, filenames in walk:
 for dirpath, dirnames, filenames in arcpy.da.Walk(workspace,datatype="FeatureClass",type="Polygon"):
 ```
 
+### Find String in Target Files - Boyer Moore Horspool Algorithm
+```
+'''
+Mark Bradley
+Find_String_in_Target_Files.py
+
+Very fast in finding strings - I know of no faster method!
+
+DIRECTIONS
+
+1.) Run this script in same folder as your target files: *.traget
+
+2. ) Change the TARGET to desired target file type.
+
+3.) Will output a log file to same folder of everything in the print statements.
+'''
+
+import glob, os, sys, time, datetime
+from time import strftime
+startTime = time.time()
+
+PATTERN = "Your_Pattern"
+TARGET = "*target" 
+LOG = "Found_and_Negative_Log.txt"
+
+class log_maker:
+    def __init__(self, stdout, filename):
+        self.stdout = stdout
+        self.logfile = file(filename, 'a')
+    def write(self, text):
+        self.stdout.write(text)
+        self.logfile.write(text)
+    def close(self):
+        self.stdout.close()
+        self.logfile.close()
+writer = log_maker(sys.stdout, LOG)
+sys.stdout = writer
+
+print 'Process started', strftime('%a, %d %b %Y %H:%M:%S')
+print
+
+def BoyerMooreHorspool(PATTERN, text):
+    m = len(PATTERN)
+    n = len(text)
+    if m > n: return -1
+    skip = []
+    for k in range(256): skip.append(m)
+    for k in range(m - 1): skip[ord(PATTERN[k])] = m - k - 1
+    skip = tuple(skip)
+    k = m - 1
+    while k < n:
+        j = m - 1; i = k
+        while j >= 0 and text[i] == PATTERN[j]:
+            j -= 1; i -= 1
+        if j == -1: return i + 1
+        k += skip[ord(text[k])]
+    return -1
+
+for fa in glob.glob("*.fa"):
+    small_target = open(fa)
+    for pattern_lines in iter(small_target):
+        pattern_lines = pattern_lines.strip('\n')
+        PATTERN = pattern_lines
+
+file_count=0
+line_count=0
+for item in glob.glob(TARGET): 
+    file_count+=1
+    line_count+=1
+    print 'File count: ', file_count, '|', item
+    item_lines = open(item)
+    line_count1=0
+    found_count=0
+    for lines in iter(item_lines):
+        text = str(lines)
+        line_count+=1
+        line_count1+=1
+   
+        s = BoyerMooreHorspool(PATTERN, text)
+        if s > -1:            
+            found_count+=1
+            print 'Line count: ', line_count1, '|', found_count, 'Pattern \"' + PATTERN + '\" found at position',s, \
+                  'Cumulative seconds: ', time.time() - startTime
+
+    print 'Total file lines:', line_count1, '|', 'Total negative lines: ', line_count1 - found_count
+    print
+print 'Total lines: ', line_count - file_count, '|','Finished: ' , strftime('%a, %d %b %Y %H:%M:%S')
+```
 
 ### Timer for CMD
 ```
