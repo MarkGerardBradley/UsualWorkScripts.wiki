@@ -468,12 +468,12 @@ def CalculateMinus_andPercentChange():
 CalculateMinus_andPercentChange()
 ```
 
-### ArcPy.da.Walk()
+### Arcpy.da.Walk()
 ```
 '''
 Mark Bradley
 Snippets
-Requires ArcGIS10.1 with Service Pack 1 installed, or ArcGIS10.2 or ArcGIS10.3
+Requires ArcGIS10.1 with Service Pack 1 installed, or ArcGIS10.2.x or ArcGIS10.3.x
 
 See:
 http://resources.arcgis.com/en/help/main/10.1/index.html#//018w00000023000000
