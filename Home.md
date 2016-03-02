@@ -247,7 +247,7 @@ Mark Bradley
 AddFolderNamesToShapefiles.py
 
 Program use:
-- Iterates over many folders and adds folder name to shapefiles on whatever field name you want.
+- Iterates over many folders and adds folder name to shapefiles' fields on whatever field name you want.
 
 How to use:
 - Run script anywhere you like.
@@ -292,7 +292,7 @@ add_fieldnames_and_populate_with_foldernames()
 ```
 '''
 Program use:
-- Iterates over many folders and adds folder name to shapefiles on whatever field name you want.
+- Iterates over many folders and adds the folder names to the rows of a named field in shapefiles.
 
 How to use:
 - Run script anywhere you like.
