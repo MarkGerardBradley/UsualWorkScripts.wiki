@@ -693,7 +693,7 @@ Timer.py
 This preface can be used to set up a date and time starter for any python script.
 Change the START date and time to somewhere in the future.
 Right click script and run and see what it does in the DOS window.
-This script is best for CMD based waiting so users can watch the progress.
+This script is best for CMD run scripts where black screens would otherwise show no progress.
 '''
 
 import os, glob, sys, datetime, time
