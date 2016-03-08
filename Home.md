@@ -2,11 +2,11 @@
 ```
 '''
 Mark Bradley
-ERV_Extract.py
+Extract.py
 
 Program Purpose:
-Reads the 28 erv bnd files and extracts the pertinent tile, path, row and dates data
-to a single Excel document called: Median_Dates_Excel.xls
+Reads ERMapper vector files and extracts the pertinent tile, path, row and dates data
+to a single Excel document.
 
 Program Use:
 - No editing of the script.
@@ -14,7 +14,7 @@ Program Use:
 
 Output:
 All output files in: CurrentWorkingDirectory\Median_Dates
-Creates 28 tile worksheet: Median_Dates.xls
+Creates 28 tile worksheet: Dates.xls
 
 '''
 
@@ -26,8 +26,8 @@ print 'wait...'
 
 cwd = os.getcwd()
 log = cwd + '\median_dates_log.txt'
-output = cwd + "\\" + "Median_Dates"
-saved = output + "\Median_Dates.xls"
+output = cwd + "\\" + "Dates"
+saved = output + "\Dates.xls"
 
 TILES = ['sd52', 'sd53', 'se51', 'sd54' ,'se52', # 28 NCAS Tiles
          'se53', 'se54', 'se55', 'sf55', 'sg50',
@@ -64,7 +64,7 @@ if not os.path.exists(output):
 def read_extract():
     for t in TILES:
         tile_texts = output + "\\" + t + ".txt"
-        Median_Dates = output + "\\" + "Median_Dates_Excel.xls"             
+        Median_Dates = output + "\\" + "Dates.xls"             
         with open(tile_texts, 'w') as header_line:
             header_line.write("Tile, PathRow, Primary, Secondary" + os.linesep )
             header_line.close()
@@ -129,11 +129,11 @@ Mark Bradley
 Latest_Date.py
 
 Program purpose:
-Enables rapid latest Landsat aquisition date derived from the erv bnd text outputs.
+Enables rapid latest Landsat aquisition date derived from the Extract.py text outputs.
 
 Program use:
 - No editing of the script.
-- First run ERV_Extract.py in same folder as the erv bnd files.
+- First run Extract.py in same folder as the erv bnd files.
 - Next run Latest_Date.py in same folder as the erv bnd files.
 
 Output:
