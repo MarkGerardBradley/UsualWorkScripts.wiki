@@ -698,7 +698,7 @@ This script is best for CMD run scripts where black screens would otherwise show
 
 import os, glob, sys, datetime, time
 START = datetime.datetime(2016, 9, 27, 11, 6, 00) # change your data and time here - year, month, day, minutes and seconds.
-sys.path.append(r"\\NCASPAPP002.nisir.local\lib\software\GIS_Cluster\tqdm-1.0")
+sys.path.append(r"path\tqdm-1.0")
 import tqdm
 from tqdm import *
 
@@ -714,12 +714,12 @@ while datetime.datetime.now() < START:            # date.datetime.now = this cur
          time.sleep(1)
 ```
 
-### Iterate Through FullCAM Directories
+### Iterate Through Directories
 ```
 '''
 Mark Bradley
-Go_Through_FullCam_Directories
-Will iterate through the fullcam folders on tile, theme and epoch.
+Go_Through_Directories.py
+Will iterate through the folders on tile, theme and epoch.
 Can be reused for any need where processing such combinations are required.
 '''
 
@@ -740,8 +740,8 @@ easi_25_name = "easi25" # if easi correction is needed.
 print "Start time: ", strftime('%a, %d %b %Y %H:%M:%S')
 
 ### GLOBAL CONSTANTS SECTION #####
-TARGET = r"P:\fullcam\archive\2014\TM\gis" #\archive\2014\TM\gis" 
-DESTINATION = r"P:\projects\vat_output\scripts\work" # Change destination folder here.
+TARGET = r"path" 
+DESTINATION = r"work" # Change destination folder here.
 # Add/Remove tiles and years as necessary to procedure.
 TILES = ['se51', 'sd54', 'se54', 'sh51', 'sh52', 'sh53', 'sd52', 'sd53', 'se55', 'sf55', 'sg50', 'sg55', 'sg56', 'sh50', 'sh55', 'sh56', 'si50', 'si51', 'si53', 'si54', 'si55', 'si56', 'sj54', 'sj55', 'sk55']
 THEME = ['clear', 'reveg', 'xclear', 'xreveg']
@@ -875,10 +875,10 @@ print 'Excel output complete'
 ```
 '''
 Mark Bradley
-Make_37_NCAS_Tile_Folders
+Make_37_Folders
 
 Code Snippet:
-Run in directory where you want to create 25 NCAS (NIR + Priority RL) Tiles.
+Run in directory where you want to create 37 folders.
 '''
 
 import os
@@ -1038,7 +1038,7 @@ import os, sys, arcpy, arcgisscripting # import modules
 gp = arcgisscripting.create(10.1)
 from datetime import datetime
 from time import strftime
-rows = arcpy.UpdateCursor("P://fire//projects//backup//tax_claims_fixed.gdb//Plantings")
+rows = arcpy.UpdateCursor("P:path//target.gdb//target")
 count = 0
 list = []
 edit1 = "The "
@@ -1100,7 +1100,7 @@ from xlsxwriter.workbook import Workbook
 from openpyxl.workbook import Workbook as openpyxlWorkbook
 from datetime import datetime
 from time import strftime
-arcpy.ImportToolbox("L:/software/arcgis/TOOLS/Excel_and_CSV_Conversion_Tools/ExcelTools/Excel and CSV Conversion Tools.tbx")
+arcpy.ImportToolbox("C:/software/arcgis/TOOLS/Excel_and_CSV_Conversion_Tools/ExcelTools/Excel and CSV Conversion Tools.tbx")
 
 def long_lines():
     f = "output"
@@ -1203,13 +1203,13 @@ def convert_to_xlsx():
 ```
 '''
 Mark Bradley
-Copy_NCAS_Grids.py
+Copy_Grids.py
 
 Purpose:
-For copying the FullCAM raw forest product grids to same location as this script.
+For copying grid data to same location as this script.
 
 Output:
-Can copy..
+Can copy...
 * all or any tiles
 * any or all themes: forest extent, clearance and reveg
 * all or any years
@@ -1373,33 +1373,23 @@ Mark Bradley
 CMT_Conversion.py
 
 Program use:
-Produces the GeoTIFFS for the online CMT: http://ncat.climatechange.gov.au/ForestCover/ 
-Run this script in the location where you want to create 28 NCAS folders to
-populate with the 1989-2014 tifs converted from the raw data forst grids.
+Converts to GeoTIFFs
+Run this script in the location where you want to create the folders to
+populate with the GeoTIFs converted from the raw data forst grids.
 
 Script will:
 - Create 28 folders for listed tiles.
 - Reads through the fullcam directory and outputs to respective
  folders the converted tifs.
-- Uses the same parameters of compression, pyramids and maximum
-  32 bit number, as provided by the ESRI CMT contractors.
 - Outputs a log file called CMT_Grids_to_TIFF_conversion_log.txt.
 
-Note:
-- Parameters and arguments in the script are exact to the ESRI CMT contract - do NOT change!
-- Script may take several hours to run!
-- Update the epoch list as future forest product becomes available.
-- Add/remove NCAS tiles based on requirements, though make sure they're available in the fullcam directory.
 '''
-
-
 log = 'CMT_Grids_to_TIFF_conversion_log.txt'
 
 ### GLOBAL CONSTANTS SECTION #####
 TARGET = r"P:\fullcam" #\archive\2014\TM\gis" 
 DESTINATION = r"P:\projects\cmt\CMT_GeoTiffs" # Change destination folder here.
 # Add/Remove tiles and years as necessary to procedure.
-
 
 TILES = ['sd52', 'sd53', 'sd54', 'se51', 'se52', 
          'se53', 'se54', 'se55', 'sf55', 'sg50',
@@ -1436,8 +1426,8 @@ sys.stdout = writer
 
 ###################################
 print
-arcpy.env.compression = "LZ77" # ESRI CMT contract compression parameter - do NOT change!
-arcpy.env.pyramid = 'NONE'     # ESRI CMT contract pyramid parameter - do NOT change!
+arcpy.env.compression = "LZ77" 
+arcpy.env.pyramid = 'NONE'     
 count=0
 print 'Process started: ', strftime('%a, %d %b %Y %H:%M:%S')
 print
@@ -1458,7 +1448,7 @@ try:
                     grids = 'forst' + yr                
                     infiles = DIRS + "\\" + 'clear_raw' + "\\" + grids
                     outfiles = DESTINATION + "\\" + t + "\\" + 'forst' + yr + '.tif'
-                    # ESRI CMT contract 10 arguments including maximum 32 bit number - do NOT change!
+                    
                     arcpy.CopyRaster_management(infiles,outfiles,"#","#","-2147483647","NONE","NONE","#","NONE","NONE")
                     print 'From: ', infiles, ' to ', outfiles, ' Conversion complete: ', strftime('%H:%M:%S')
     print                
@@ -1492,7 +1482,7 @@ class log_maker:
     def close(self):
         self.stdout.close()
         self.logfile.close()
-writer = log_maker(sys.stdout, 'NCAS_Tiles_Tenures_Area_Log.txt')
+writer = log_maker(sys.stdout, 'Area_Log.txt')
 sys.stdout = writer
 
 fcList = arcpy.ListFeatureClasses()
@@ -1540,11 +1530,10 @@ for union in unions:
 ```
 '''
 Mark Bradley
-CPN_READ_GRIDS_cluster.py
+GDAL_Compare_Change.py
 
 Purpose:
-Enables the Cluster Server to read the archive raw fullcam clear and reveg forest products and this year's raw
-fullcam clear and reveg products, as arrays, to output text file data on the discrepancies between the datasets.
+Enables a server to read the archive raw theme and this year's themes as arrays, to output text file data on the discrepancies between the datasets.
 
 The output tables have the following naming conventions:
 
@@ -1583,7 +1572,7 @@ At the prompt type: C
 Then put in a space after the script name and copy in the directoy of where you put the script.
 Don't forget to preface the directory name with the NCAS server.
 
-CPN_READ_GRIDS_CLUSTER_part1.py \\NCASPAPP002.nisir.local\gis\fullcam
+CPN_READ_GRIDS_CLUSTER_part1.py \\path
 
 Then type in the theme, which is 'reveg', or 'clear' or 'both' (without the inverted commas) and the tile name.
 
@@ -1592,7 +1581,7 @@ reveg sd52
 
 The full example input would look like this:
 
-CPN_READ_GRIDS_CLUSTER_part1.py \\NCASPAPP002.nisir.local\gis\fullcam\CPN_Compare both sk55
+CPN_READ_GRIDS_CLUSTER_part1.py \\path both sk55
 
 Note: you can't put in a tile name that does not exist in the two input dataset directories. 
 
@@ -1601,7 +1590,7 @@ Note: add new epochs to the epoch list as we advance into the future. This year'
 '''
 
 import os, sys, time
-sys.path.append(r"\\NCASPAPP002.nisir.local\lib\software\GIS_Cluster")
+sys.path.append(r"\\path")
 import import_modules 
 ######################
 from osgeo import gdal, ogr
@@ -1625,8 +1614,8 @@ def cpn_process(TILES, THEME, cpn_output_folder):
             if not os.path.isfile(cpn_output_folder + "\\CPN_TABLE_" + t + "_" + th + ".txt"):
                 for ep in EPOCHS:
                     count+=1
-                    a = Dataset(r"\\NCASPAPP002.nisir.local" + "\\gis\\fullcam" + "\\" + t + "\\" + "clear_raw" + "\\" + th + ep)            
-                    b = Dataset(r"\\NCASPAPP002.nisir.local" + "\\gis\\fullcam\\archive\\2014\\TM\\gis" + "\\" + t + "\\" + "clear_raw" + "\\" + th + ep)           
+                    a = Dataset(r"\\path" + "\\gis\\" + "\\" + t + "\\" + "clear_raw" + "\\" + th + ep)            
+                    b = Dataset(r"\\path" + "\\gis\\archive\\gis" + "\\" + t + "\\" + "clear_raw" + "\\" + th + ep)           
                     grid = (a > b) + ((a < b) * 2)
                     counts = np.array(grid.GetRasterBand(1).ReadAsArray())
                     ones = np.count_nonzero(counts == 1)
@@ -1666,7 +1655,7 @@ if __name__ == '__main__':
 ##    #maptile = ['sd52', 'sd53', 'se51', 'sd54', 'se54', 'sh51', 'sh52', 'sh53', 'sd52', 'sd53', 'se55', 'sf55', 'sg50', 'sg55', 'sg56', 'sh50', 'sh55', 'sh56', 'si50', 'si51', 'si53', 'si54', 'si55', 'si56', 'sj54', 'sj55', 'sk55']
 ##    maptile = ['sd52']
 ##    maptheme  = ['clear', 'reveg']
-##    outputdirectory = r"\\NCASPAPP002.nisir.local\gis\projects\tool_development\GDAL_work\ClusterWork"
+##    outputdirectory = r"\\path\GDAL_work\Compare"
 
 
     # This is required for both.
@@ -1687,8 +1676,8 @@ from a text list. First create the file text list then run the script in same fo
 TEXT_LIST = 'file_name_list.txt'    # this is the text list of files
 MOVE_LOG = 'move_log.txt' # this is the log file which will be 
                           # produced in the same folder where this script is run
-SOURCE = r'P:\work\request\scripts\python_bin'
-DESTINATION = r'P:\work\request\scripts\test' 
+SOURCE = r'path'
+DESTINATION = r'dest' 
 ############################################################
 import os, shutil, sys
 from datetime import datetime
