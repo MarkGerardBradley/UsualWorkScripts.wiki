@@ -1202,7 +1202,7 @@ def convert_to_xlsx():
     print "Finish 
 ```
 
-### Copy ESRI NCAS Grids 
+### Copy ESRI Grids 
 ```
 '''
 Mark Bradley
@@ -1226,7 +1226,7 @@ from arcpy import env
 arcpy.env.overwriteOutput = True
 
 
-TARGET = r"P:\fullcam" 
+TARGET = r"P:\path" 
 DESTINATION = os.getcwd()
 LOG = 'Copy_Grids.txt' # Change log file name if necessary
 
@@ -1365,15 +1365,15 @@ for root, dirs, files in os.walk(rootPath):
 print 'Total: ', count, ' grids converted', strftime('%a, %d %b %Y %H:%M:%S')
 ```
 
-### Carbon Modelling Tool Grid to GeoTIFF converting script
+### Grid to GeoTIFF converting script
 ```
-# CMT TIFF converting script
+# GeoTIFF converting script
 
 # MUST BE RUN ON THE FAT CLIENT FOR Arcpy.da.Walk()
 
 '''
 Mark Bradley 
-CMT_Conversion.py
+GeoTIFF_Conversion.py
 
 Program use:
 Converts to GeoTIFFs
@@ -1390,7 +1390,7 @@ Script will:
 log = 'CMT_Grids_to_TIFF_conversion_log.txt'
 
 ### GLOBAL CONSTANTS SECTION #####
-TARGET = r"P:\fullcam" #\archive\2014\TM\gis" 
+TARGET = r"P:\path" #\archive\2014\TM\gis" 
 DESTINATION = r"P:\projects\cmt\CMT_GeoTiffs" # Change destination folder here.
 # Add/Remove tiles and years as necessary to procedure.
 
