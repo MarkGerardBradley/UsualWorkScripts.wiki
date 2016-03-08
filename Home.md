@@ -1,3 +1,6 @@
+### Scripts have been made generic so their origin of use is not disclosed.   
+
+
 ### Extract ERMapper Vector Path/Row Dates 
 ```
 '''
