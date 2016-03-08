@@ -8,8 +8,9 @@ Mark Bradley
 Extract.py
 
 Program Purpose:
-Reads ERMapper vector files and extracts the pertinent tile, path, row and dates data
+- Reads ERMapper Landsat Satellite vector files and extracts the pertinent tile, path, row and dates data
 to a single Excel document.
+- Could be used to extract data from any readable file format.
 
 Program Use:
 - No editing of the script.
