@@ -1,4 +1,4 @@
-### Scripts have been made generic so their origin of use is not disclosed.   
+### Scripts are generic so their use can be applied else where.   
 
 
 ### Extract ERMapper Vector Path/Row Dates 
