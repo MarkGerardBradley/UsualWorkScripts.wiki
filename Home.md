@@ -340,7 +340,7 @@ def add_fieldnames_and_populate_with_foldernames():
 add_fieldnames_and_populate_with_foldernames()
 ```
 
-### Rename Folders With Spaces to a Single Folder Name
+### Renames Folders and Folders With Spaces to Single Folder Names
 ```
 Mark Bradley
 Rename_Folders.py
