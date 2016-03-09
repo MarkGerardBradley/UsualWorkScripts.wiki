@@ -340,6 +340,111 @@ def add_fieldnames_and_populate_with_foldernames():
 add_fieldnames_and_populate_with_foldernames()
 ```
 
+### Rename Folders With Spaces to a Single Folder Name
+```
+Mark Bradley
+Rename_Folders.py
+
+Purpose: Removes gaps in folder names and renames them to be shorter and easier.
+
+############################
+Renames the folders:
+
+Avg Air Temperature
+Open-Pan Evaporation
+Productivity
+Rainfall
+Starting TSMD (Water)
+
+to:
+
+avgt
+evap
+npp
+rain
+tsmd
+##############################
+'''
+import os, sys
+from os import listdir
+from datetime import datetime
+from time import strftime
+
+class log_maker: # Log File section
+    def __init__(self, stdout, filename):
+        self.stdout = stdout
+        self.logfile = file(filename, 'w')
+    def write(self, text):
+        self.stdout.write(text)
+        self.logfile.write(text)
+    def close(self):
+        self.stdout.close()
+        self.logfile.close()    # Change log file name if necessary
+writer = log_maker(sys.stdout, 'Rename_Folders.txt') 
+sys.stdout = writer
+
+cwd = os.getcwd()
+print "You are here: " , cwd
+print
+
+new_avgt = "Avg" + ' ' + "Air" + ' ' + "Temperature"
+new_evap = "Open-Pan" + ' ' + "Evaporation"
+new_prod = "Productivity"
+new_rain = "Rainfall"
+new_tsmd = "Starting TSMD" + ' '  + "(Water)"
+
+print "Folder: ", new_avgt, "...to become: avgt"
+print "Folder: ", new_evap, "...to become: evap"
+print "Folder: ", new_prod, "...to become: npp"
+print "Folder: ", new_rain, "...to become: rain"
+print "Folder: ", new_tsmd, "...to become: tsmd"
+print
+print 'Process started: ', strftime('%a, %d %b %Y %H:%M:%S')
+print
+
+# ALL 37 TILES
+TILES = ['sd52', 'sd53', 'sd54', 'se51', 'se52', 'se53', 'se54', 'se55', 'sf50', 'sf51', 'sf52', 'sf53', 'sf54', 'sf55', 'sg50', 'sg51', 'sg52', 'sg53', 'sg54', 'sg55', 'sg56', 'sh50', 'sh51', 'sh52', 'sh53', 'sh54', 'sh55', 'sh56', 'si50', 'si51', 'si53', 'si54', 'si55', 'si56', 'sj54', 'sj55', 'sk55']
+for t in TILES:
+
+    old_path1 = str(cwd + "\\" + t + "\\" + new_avgt)
+    new_path1 = str(cwd + "\\" + t + "\\" + "avgt")
+
+    old_path2 = str(cwd + "\\" + t + "\\" + new_evap)
+    new_path2 = str(cwd + "\\" + t + "\\" + "evap")
+
+    old_path3 = str(cwd + "\\" + t + "\\" + new_prod)
+    new_path3 = str(cwd + "\\" + t + "\\" + "npp")
+
+    old_path4 = str(cwd + "\\" + t + "\\" + new_rain)
+    new_path4 = str(cwd + "\\" + t + "\\" + "rain")
+
+    old_path5 = str(cwd + "\\" + t + "\\" + new_tsmd)
+    new_path5 = str(cwd + "\\" + t + "\\" + "tsmd")
+    
+    if os.path.exists(old_path1):
+        os.rename(old_path1, new_path1)
+        print old_path1, new_path1, ' renamed!'
+
+    if os.path.exists(old_path2):
+        os.rename(old_path2, new_path2)
+        print old_path2, new_path2, ' renamed!'
+
+    if os.path.exists(old_path3):
+        os.rename(old_path3, new_path3)
+        print old_path3, new_path3, ' renamed!'
+
+    if os.path.exists(old_path4):
+        os.rename(old_path4, new_path4)
+        print old_path4, new_path4, ' renamed!'
+
+    if os.path.exists(old_path5):
+        os.rename(old_path5, new_path5)
+        print old_path4, new_path5, ' renamed!'
+        
+print        
+print 'Process ended: ', strftime('%a, %d %b %Y %H:%M:%S')
+```
+
 ### Clean File Names to Enable Further Script Processing
 ```
 '''
