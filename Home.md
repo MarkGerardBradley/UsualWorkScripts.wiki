@@ -838,7 +838,7 @@ from time import strftime
 from arcpy import env 
 arcpy.env.overwriteOutput = True
 
-DIRECTORY = r"P:\fullcam\archive\2014\TM\gis" # you could use os.getcwd and concatenate to folders ect
+DIRECTORY = r"P:\path" # you could use os.getcwd and concatenate to folders ect
 arcpy.CheckOutExtension("spatial") # calls license
 arcpy.env.snapRaster = "P:\\lib\\dem\\aus" # sets window
 arcpy.env.cellSize = 0.00025 # explicit cell size if 25m is required.
@@ -1635,14 +1635,14 @@ for union in unions:
     print count, union, 'dbf output created' , strftime('%a, %d %b %Y %H:%M:%S')   
 ```
 
-### GDAL Conditional Probability Network Cluster
+### GDAL Multiple CPU 
 ```
 '''
 Mark Bradley
 GDAL_Compare_Change.py
 
 Purpose:
-Enables a server to read the archive raw theme and this year's themes as arrays, to output text file data on the discrepancies between the datasets.
+Enables using all the CPU's on a server to read the archive raw theme and this year's themes as arrays, to output text file data on the discrepancies between the datasets.
 
 The output tables have the following naming conventions:
 
@@ -1679,7 +1679,7 @@ Follow this example:
 At the prompt type: C
 
 Then put in a space after the script name and copy in the directoy of where you put the script.
-Don't forget to preface the directory name with the NCAS server.
+Don't forget to preface the directory name with the server.
 
 CPN_READ_GRIDS_CLUSTER_part1.py \\path
 
@@ -1897,7 +1897,7 @@ CPN_tables.py
 
 Program purpose:
 * Ends the need for manual data entry to Excel from the tables generated to compare CPN change.
-* First run CPN_READ_GRIDS_cluster.py
+* First run READ_GRIDS_Cluster.py
 
 Program features:
 * Creates a single Excel document with each CPN compare text file processed into a tile named worksheet.
