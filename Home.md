@@ -1,6 +1,107 @@
 ### Scripts are generic so their use can be applied else where.   
 
 
+### Convert CAD *.dwg files to Geodatabases to Shapefiles
+```
+'''
+Mark Bradly
+Convert_CAD_to_Geodatabases_to_Shapefiles.py
+
+Requirements:
+ArcGIS
+
+Purpose:
+Converts a directory of CAD *.dwg files to a directory of individual geodatabase files to then convert them to a directory of shapefiles
+
+- Logs all prints
+- Creates geodatabase and shapes folders
+- Reads the dwgs files and converts to gdb
+- Reads the ddb files and converts to shapefiles
+
+How to use:
+Run this script where you want the output folders.
+Change input dwg folder directory as necessary.
+
+Note: re-running the script will delete the output folders. This ensures a clean slate on output.
+
+'''
+
+import os, shutil, time, glob, arcpy
+from datetime import datetime
+from time import strftime
+from arcpy import env
+
+building_dwgs = r"C:\Users\Mark\Desktop\Image_Files\Buildings" # change dwg input directory here
+cwd = os.getcwd()
+geodatabase = cwd + "\\" "geodatabase"
+shapes = cwd + "\\" "shapes"
+ext = ".dwg"
+log = "DWG_to_GDB_to_SHP.txt"
+
+class log_maker:
+    def __init__(self, stdout, filename):
+        self.stdout = stdout
+        self.logfile = file(filename, 'a')
+    def write(self, text):
+        self.stdout.write(text)
+        self.logfile.write(text)
+    def close(self):
+        self.stdout.close()
+        self.logfile.close()
+writer = log_maker(sys.stdout, log)
+sys.stdout = writer
+print
+print 'Started: ', strftime('%a, %d %b %Y %H:%M:%S')
+
+if os.path.exists(geodatabase):
+    shutil.rmtree(cwd + "\\" "shapes")
+    print 'geodatabase folder deleted: ', geodatabase    
+if not os.path.exists(geodatabase):
+    time.sleep(3)
+    os.makedirs(geodatabase)
+    print 'geodatabase folder created: ', geodatabase
+   
+if os.path.exists(shapes):
+    shutil.rmtree(shapes)
+    print 'shapes folder deleted: ', shapes    
+if not os.path.exists(shapes):
+    time.sleep(3)
+    os.makedirs(shapes)
+    print 'shapes folder created: ', shapes
+print    
+for path, subdirs, items in os.walk(building_dwgs):    
+    for names in items:
+        if names.endswith(ext):
+            source = path + "\\" + names
+            geo = names + ".gdb"
+            geopath = geodatabase + "\\" + geo
+            print 'Reading: ', source
+            arcpy.CreateFileGDB_management(geodatabase, geo)
+            print
+            print 'Created geodatabase: ', geo
+            print
+            arcpy.CADToGeodatabase_conversion(source, geopath, names, "1000", "")
+            print 'Converted CAD', source, 'to Geodatabase', geopath + "\\" + names
+            print
+
+            shapes_path = shapes + "\\" + names
+            if not os.path.exists(shapes_path):
+                time.sleep(3)
+                os.makedirs(shapes_path)
+                print 'Shapes directory path folders', names, 'created'
+                try:
+                    env.workspace = geopath
+                    parts = ['Polyline', 'Polygon', 'Point', 'Multipatch', 'Annotation']
+                    for p in parts:                                          
+                        arcpy.FeatureClassToShapefile_conversion(p, shapes_path)
+                        print 'Converted: ', geopath, 'to', shapes_path + "\\" + names + ".shp" + "\\" + p
+                        
+                except:
+                    print 'May be missing annotation!'
+                    print
+print 'Completed: ', strftime('%a, %d %b %Y %H:%M:%S')
+```
+
 ### Extract ERMapper Vector Path/Row Dates 
 ```
 '''
