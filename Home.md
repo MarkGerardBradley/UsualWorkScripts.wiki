@@ -1081,11 +1081,11 @@ for textfile in textfiles:
 print 'Excel output complete'
 ```
 
-### Make 37 NCAS Tile Folders
+### Make 37 Tile Folders
 ```
 '''
 Mark Bradley
-Make_37_Folders
+Make_37_Folders.py
 
 Code Snippet:
 Run in directory where you want to create 37 folders.
