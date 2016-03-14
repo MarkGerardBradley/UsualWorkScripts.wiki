@@ -26,7 +26,7 @@ Note: re-running the script will delete the output folders. This ensures a clean
 
 '''
 
-import os, shutil, time, glob, arcpy
+import os, sys, shutil, time, glob, arcpy
 from datetime import datetime
 from time import strftime
 from arcpy import env
