@@ -16,7 +16,7 @@ Converts a directory of CAD *.dwg files to a directory of individual geodatabase
 - Logs all prints
 - Creates geodatabase and shapes folders
 - Reads the dwgs files and converts to gdb
-- Reads the ddb files and converts to shapefiles
+- Reads the dbf files and converts to shapefiles
 
 How to use:
 Run this script where you want the output folders.
