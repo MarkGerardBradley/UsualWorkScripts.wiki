@@ -1589,7 +1589,7 @@ populate with the GeoTIFs converted from the raw data forst grids.
 
 Script will:
 - Create 28 folders for listed tiles.
-- Reads through the fullcam directory and outputs to respective
+- Reads through the directory and outputs to respective
  folders the converted tifs.
 - Outputs a log file called CMT_Grids_to_TIFF_conversion_log.txt.
 
@@ -1665,7 +1665,7 @@ try:
     print 'Total: ', count, ' tif files converted from ', count, ' grids.' , strftime('%a, %d %b %Y %H:%M:%S')
     print
 except:
-    print 'Check you given a correct destination - because the fullcam directory will never change.'
+    print 'Check you given a correct destination - because the target directory will never change.'
     print 'Or delete the created folders and re-run the script.'
 ```
 
