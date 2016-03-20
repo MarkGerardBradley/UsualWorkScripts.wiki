@@ -134,7 +134,7 @@ log = cwd + '\median_dates_log.txt'
 output = cwd + "\\" + "Dates"
 saved = output + "\Dates.xls"
 
-TILES = ['sd52', 'sd53', 'se51', 'sd54' ,'se52', # 28 NCAS Tiles
+TILES = ['sd52', 'sd53', 'se51', 'sd54' ,'se52', 
          'se53', 'se54', 'se55', 'sf55', 'sg50',
          'sg55', 'sg56', 'sh50', 'sh51', 'sh52',
          'sh53', 'sh54', 'sh55', 'sh56', 'si50',
@@ -1149,7 +1149,7 @@ if not os.path.exists(output):
     print output, 'created for input of month long term grids.'
     print
 
-snap_raster_loc = r"f:/ncas/aus"
+snap_raster_loc = r"f:/aus"
 cell_size = "0.01"
 arcpy.env.snapRaster = snap_raster_loc
 arcpy.env.extent = snap_raster_loc
@@ -1437,7 +1437,7 @@ TARGET = r"P:\path"
 DESTINATION = os.getcwd()
 LOG = 'Copy_Grids.txt' # Change log file name if necessary
 
-TILES = ['sd52', 'sd53', 'se51', 'sd54' ,'se52', # 28 NCAS Tiles
+TILES = ['sd52', 'sd53', 'se51', 'sd54' ,'se52', 
          'se53', 'se54', 'se55', 'sf55', 'sg50',
          'sg55', 'sg56', 'sh50', 'sh51', 'sh52',
          'sh53', 'sh54', 'sh55', 'sh56', 'si50',
@@ -2344,7 +2344,7 @@ Loops through a folder targeting all dbf files.
 2.) Deletes all dbf table fields except first two fields.
 3.) Adds wanted fields to all dbf tables.
 4.) Populates rows on a file name called 'field name' with respective
-    NCAS file name.
+    file name.
 5.) Creates a series of short integer number dummy fields to enable
     date fields for Primary and Fill in date format.
 6.) Deletes the series of contruction dummy fields.
@@ -2454,9 +2454,9 @@ for feature_class in (f for f in os.listdir(".") if f.endswith(extension) ):
     print '########', count, "dbf files processed ", strftime('%a, %d %b %Y %H:%M:%S') 
 print
 #############################################################################
-# Routine 4: ADD FILE NAME TO TABLES AND TRIM IT TO NCAS TILE NAME ##########
+# Routine 4: ADD FILE NAME TO TABLES AND TRIM IT TO TILE NAME ##########
 #############################################################################
-print '# Routine 4: ADD FILE NAME TO TABLES AND TRIM IT TO NCAS TILE NAME ####'
+print '# Routine 4: ADD FILE NAME TO TABLES AND TRIM IT TO TILE NAME ####'
 print 'Adding the file name as field TileName to the dbf...'
 print
 extension = "dbf"      
