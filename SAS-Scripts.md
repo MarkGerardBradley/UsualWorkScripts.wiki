@@ -80,6 +80,115 @@ MEANS SITE / TUKEY;
 RUN;
 ```
 
+### Soil Types
+```
+
+DATA SOILS;
+INPUT SOILS$ TOPO$ A B C;
+PHOS = A; OUTPUT;
+PHOS = B; OUTPUT;
+PHOS = C; OUTPUT;
+DROP A B C;
+DATALINES;
+SHALE     VALLEY	98		172		185
+SHALE	  NORTH		78		77		100
+SHALE	  SOUTH		117		54		96
+SHALE	  HILLTOP	83		12		14
+SANDSTONE VALLEY	19		39		25
+SANDSTONE NORTH		27		49		24
+SANDSTONE SOUTH		28		53		72
+SANDSTONE HILLTOP	55		21		19
+;
+
+RUN;
+
+
+* Tabulate summary statistics.;
+
+PROC TABULATE DATA=SOILS;
+CLASS SOILS TOPO;
+VAR PHOS;
+TABLE TOPO SOILS TOPO*SOILS, PHOS*(MEAN N);
+RUN;
+
+
+
+* A preliminary ANOVA. ;
+
+
+PROC GLM DATA=SOILS;
+CLASS TOPO SOILS;
+MODEL PHOS = TOPO SOILS TOPO*SOILS;
+OUTPUT OUT=RESIDUALS P=PRED STUDENT=RESID;
+RUN;
+
+
+
+* Probability Plot for normality, and Shiparo-Wilks. ;
+
+PROC UNIVARIATE DATA=RESIDUALS
+PLOT NORMAL;
+VAR RESID;
+RUN;
+
+
+* ANOVA TABLE. ;
+
+PROC GLM DATA=SOILS;
+CLASS SOILS TOPO;
+MODEL PHOS = TOPO SOILS TOPO*SOILS;
+RUN;
+
+
+
+
+* To explore the nature of the interaction the best way is plot
+the treatment means, by way of a PROFILE PLOT! ; 
+
+PROC SORT DATA=SOILS;
+BY TOPO SOILS;
+PROC MEANS NOPRINT MEAN;
+VAR PHOS;
+BY TOPO SOILS;
+OUTPUT OUT=SUMMARY MEAN=MNPHOS;
+RUN;
+
+GOPTIONS RESET=ALL;
+SYMBOL1 COLOUR=BLUE VALUE=DOT I=JOIN LINE=1 WIDTH=2;
+SYMBOL2 C=RED HEIGHT=1.2 VALUE=SQUARE I=JOIN L=41 WIDTH=2;
+AXIS1 LENGTH=10 CM VALUE=(H=1 FONT="SWISSB" "TOPOGRAPHIC LOCATION")OFFSET=(5PCT);
+AXIS2 LENGTH=4 CM VALUE=(H=1 FONT="SWISSB")ORDER=0 TO 160
+BY 40 LABEL=(H=1 A=90 FONT="SWISSB" "SOIL PHOSPHORUS (PPM)");
+PROC GPLOT DATA=SUMMARY;
+PLOT MNPHOS*TOPO=SOILS / HAXIS=AXIS1 VAXIS=AXIS2;
+RUN;
+
+
+
+* This step asks for a plot of mean soil phosphorus against
+topographic location, with seperate graphs for each value of soil type. ;
+
+PLOT MNPHOS*TOPO=SOIL;
+RUN;
+
+
+* As there was an interaction in the soil types to topographic location,
+then a LS MEANS to request tests of the effects of topographic location within
+each soil type. This is SPLITTING THE ANALYSIS. ; 
+
+PROC GLM DATA=SOILS;
+CLASS SOILS TOPO;
+MODEL PHOS = TOPO SOILS TOPO*SOILS;
+LSMEANS TOPO*SOILS / SLICE=SOILS;
+RUN;
+
+
+* Multiple comparisons - aka, pairwise comparisons. ;
+
+LSMEANS TOPO*SOILS / ADJUST=T PDIFF=ALL;
+RUN;
+```
+
 
 ### Chats (birds) Chase Duration
 ```
