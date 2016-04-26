@@ -80,6 +80,64 @@ MEANS SITE / TUKEY;
 RUN;
 ```
 
+### Turtle Clutch sizes
+```
+DATA TURTLE;
+INPUT FEMALE$ A B C D;
+CLUTCH="1ST"; SIZE=A; OUTPUT;
+CLUTCH="2ND"; SIZE=B; OUTPUT;
+CLUTCH="3RD"; SIZE=C; OUTPUT;
+CLUTCH="4TH"; SIZE=D; OUTPUT;
+DROP A B C D;
+DATALINES;
+X16005	136	.	133	129
+X16013	111	105	107	113
+X16017	192	191	164	188
+X16024	111	121	111	122
+X16029	138	.	123	135
+;
+RUN;
+
+
+
+* Tabulate summary statistics. ;
+
+PROC TABULATE DATA=TURTLE;
+CLASS CLUTCH FEMALE;
+VAR SIZE;
+TABLE CLUTCH FEMALE, SIZE*(MEAN N);
+RUN;
+
+
+
+* ANOVA, with CLUTCH and FEMALE as the classes, and CLUTCH x FEMALE to see if there's
+interaction. However, as SAS, by default, uses MS within as the error term, and this does 
+not exist (due to no cell replication), all of the F ratios in the ANOVA output are missing.;
+
+PROC GLM DATA=TURTLE;
+CLASS CLUTCH FEMALE;
+MODEL SIZE=CLUTCH FEMALE CLUTCH*FEMALE /ss4;
+RUN;
+
+
+
+* Therefore, we must explicitly specify the error term for the effects we wish to test.
+To test the effect of the fixed factor CLUTCH, we need the interaction mean square as the
+error term. ;
+
+TEST H=CLUTCH E=CLUTCH*FEMALE;
+RUN;
+
+
+
+* a test assuming there is a difference between females in clutch size - is it of the 
+same magnitude and direction across clutches of the season. ;
+
+TEST H=FEMALE E=CLUTCH*FEMALE;
+RUN;
+```
+
+
 ### Soil Types
 ```
 
