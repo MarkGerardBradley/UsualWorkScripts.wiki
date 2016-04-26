@@ -1,6 +1,6 @@
 ### SAS scripts with datalines.   
 
-Lake Burley Griffin turbidity
+Lake Burley Griffin Turbidity
 
 ```
 
@@ -81,8 +81,6 @@ MEANS SITE / TUKEY;
 RUN;
 ```
 
-
-```
 ### Gemfish mercury bioaccumulation
 ### Copy/paste to SAS and run!
 ```
