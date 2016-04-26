@@ -1,5 +1,4 @@
-### SAS scripts with datalines. 
-### Copy/paste to SAS and run!  
+### SAS scripts with datalines - Copy/paste to SAS and run!  
 
 ### Lake Burley Griffin Turbidity
 ```
