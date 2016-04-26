@@ -1,8 +1,7 @@
-### SAS scripts with datalines.   
+### SAS scripts with datalines. 
+### Copy/paste to SAS and run!  
 
 ### Lake Burley Griffin Turbidity
-### Copy/paste to SAS and run!
-
 ```
 
 DATA TURB;
@@ -83,7 +82,6 @@ RUN;
 ```
 
 ### Gemfish mercury bioaccumulation
-### Copy/paste to SAS and run!
 ```
 
 DATA GEMMERC;
