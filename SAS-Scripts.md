@@ -1,6 +1,7 @@
 ### SAS scripts with datalines.   
 
-Lake Burley Griffin Turbidity
+### Lake Burley Griffin Turbidity
+### Copy/paste to SAS and run!
 
 ```
 
