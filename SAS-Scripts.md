@@ -1,5 +1,6 @@
 ### SAS script with datalines.   
-### This is a full script on Gemfish mercury bioaccumulation
+### Gemfish mercury bioaccumulation
+### Copy/paste to SAS and run!
 ```
 
 DATA GEMMERC;
