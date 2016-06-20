@@ -104,6 +104,7 @@ print 'Completed: ', strftime('%a, %d %b %Y %H:%M:%S')
 
 ### Extract ERMapper Vector Path/Row Dates 
 ```
+
 '''
 Mark Bradley
 Extract.py
