@@ -47,7 +47,7 @@ Did any Deputy Prime Minister(s) subsequently become Prime Minister? List the De
 ```
 '''
 SELECT ministry.pm_name, MIN(ministry.yr_comm) AS deputy_pm_start_year, MAX(ministry.yr_comm) AS pm_start_year, ministry.party
-FROM ministry, deputy_pm
+    FROM ministry, deputy_pm
 WHERE deputy_pm.deputy_name = ministry.pm_name
 GROUP BY ministry.pm_name, ministry.party
 ORDER BY ministry.pm_name, MAX(yr_comm), ministry.party ASC;
