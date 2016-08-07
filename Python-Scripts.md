@@ -10,7 +10,7 @@ Spatial data source:
 https://data.csiro.au/dap/landingpage?pid=csiro%3AWind_Speed
 
 Program process:
-1.) Changes the extension from *.byt to *rst
+1.) Changes the extension from *.byt to *.rst
 2.) Adds a header file to each raster
 3.) Calculates the mean long term average from time-series 1975-2015.
 
@@ -102,7 +102,7 @@ Spatial data source:
 https://data.csiro.au/dap/landingpage?pid=csiro%3AWind_Speed
 
 Program process:
-1.) Changes the extension from *.byt to *rst
+1.) Changes the extension from *.byt to *.rst
 2.) Adds a header file to each raster
 3.) Calculates the month mean long term average from time-series 1975-2015.
 
