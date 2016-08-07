@@ -7,6 +7,8 @@
 Mark Bradley
 August 2016
 
+NOT TESTED YET - DO NOT USE!
+
 Program purpose:
 Produces the month long term average rasters for ground speed wind.
 
