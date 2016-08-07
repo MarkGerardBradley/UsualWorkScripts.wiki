@@ -1,6 +1,261 @@
 ### Scripts are generic so their use can be applied else where.   
 
 
+### Produce Month Mean Long Term Average Ground Speed Wind Grids
+```
+'''
+Mark Bradley
+August 2016
+
+Program purpose:
+Produces the month long term average rasters for ground speed wind.
+
+Spatial data source: 
+https://data.csiro.au/dap/landingpage?pid=csiro%3AWind_Speed
+
+Program process:
+1.) Changes the extension from *.byt to *rst
+2.) Adds a header file to each raster
+3.) Calculates the month mean long term average from time-series 1975-2015.
+
+To scale the byte Digital Numbers (DN) back to wind speed the equation is:
+Wind speed (m/s) = DN / 15.875.
+
+'''
+import arcpy
+from arcpy import env
+from arcpy.sa import *
+arcpy.CheckOutExtension("Spatial")
+arcpy.env.overwriteOutput = True
+from time import strftime
+import os, sys, shutil, time
+from os import rename
+from time import strftime
+startTime = time.time()
+
+directory = os.getcwd()
+extension1 = '.rst'
+extension2 = '.hdr'
+header = 'Aust_Wind_byte_1km_Arc_header.hdr'
+template_header = directory + '\\' + header
+arcpy.env.workspace = directory
+cell_size = "0.01"
+arcpy.env.cellSize = cell_size
+
+YEARS = ['1975', '1976', '1977', '1979', '1978', '1979', '1980', '1981', '1982',
+         '1983', '1984', '1985', '1986', '1988', '1989', '1990', '1991', '1992',
+         '1999', '2000', '2001', '2002', '2003', '2004', '2005', '2006', '2007',
+         '2008', '2009', '2010', '2011', '2012', '2013']
+
+MONTHS = ['12', '11', '10', '09', '08', '07', '06', '05', '04', '03', '02', '01']
+
+print "Start time: ", strftime('%a, %d %b %Y %H:%M:%S')
+print
+
+def rename_extension():
+    for path, subdirs, files in os.walk(directory):
+        count=0
+        for filename in files:            
+            length = len(filename)
+            if len(filename) == 29:
+                count+=1
+                new_name= filename[:-4] + extension1
+                path_filename = directory + '\\' + filename
+                path_new_name = directory + '\\' + new_name         
+                os.rename(path_filename, path_new_name)
+        print 'Changed the raster extensions to *.rst', '\n', \
+              'Total files: ' , count, ' : Cumulative seconds: ', time.time() - startTime
+rename_extension()
+print
+
+def header_copies():
+        for path, subdirs, files in os.walk(directory):
+            count=0
+            for filename in files:
+                length = len(filename)
+                if len(filename) == 29:
+                    count+=1
+                    header_name = filename[:-4] + extension2                
+                    path_new_name = directory + '\\' + header_name
+                    shutil.copyfile(template_header, path_new_name)
+            print 'Added a new header per template to each raster', '\n', \
+            'Total files: ', count, ' : Cumulative seconds: ', time.time() - startTime
+header_copies()
+print
+
+def mean_raster():
+    arcpy.env.workspace = directory           
+    rasterset = arcpy.ListRasters("**","ALL")
+    count=0
+    for raster in rasterset:
+        count+=1
+        mean_raster = CellStatistics(rasterset, "MEAN", "DATA")
+        mean_raster.save(directory + "//" + "LTA_mean")
+        print "Processing mean", raster, "cumulative seconds: ", time.time() - startTime
+    print "Total,", count, "rasters processed", time.time() - startTime
+mean_raster()
+print
+
+def LTA_month():
+    
+    for year in YEARS:
+        for month in MONTHS:
+
+            # DECEMBER 12
+            if month == str(12):
+                target = year + month
+                rasterset = arcpy.ListRasters('*' + target + '*', "ALL")
+                count=0
+                for raster in rasterset:
+                    count+=1
+                    mean_raster = CellStatistics(rasterset, "MEAN", "DATA")
+                    mean_raster.save(directory + "//" + "dec_lta_mean")
+                    print "Processing mean", raster, "cumulative seconds: ", time.time() - startTime
+            print "Total,", count, "rasters processed", time.time() - startTime
+
+            # NOVEMBER 11
+            if month == str('11'):
+                target = year + month
+                rasterset = arcpy.ListRasters('*' + target + '*', "ALL")
+                count=0
+                for raster in rasterset:
+                    count+=1
+                    mean_raster = CellStatistics(rasterset, "MEAN", "DATA")
+                    mean_raster.save(directory + "//" + "nov_lta_mean")
+                    print "Processing mean", raster, "cumulative seconds: ", time.time() - startTime
+            print "Total,", count, "rasters processed", time.time() - startTime
+  
+            # OCTOBER 10
+            if month == str('10'):
+                target = year + month
+                rasterset = arcpy.ListRasters('*' + target + '*', "ALL")
+                count=0
+                for raster in rasterset:
+                    count+=1
+                    mean_raster = CellStatistics(rasterset, "MEAN", "DATA")
+                    mean_raster.save(directory + "//" + "oct_lta_mean")
+                    print "Processing mean", raster, "cumulative seconds: ", time.time() - startTime
+            print "Total,", count, "rasters processed", time.time() - startTime
+            
+            # SEPTEMBER 09
+            if month == str('09'):
+                target = year + month
+                rasterset = arcpy.ListRasters('*' + target + '*', "ALL")
+                count=0
+                for raster in rasterset:
+                    count+=1
+                    mean_raster = CellStatistics(rasterset, "MEAN", "DATA")
+                    mean_raster.save(directory + "//" + "sep_lta_mean")
+                    print "Processing mean", raster, "cumulative seconds: ", time.time() - startTime
+            print "Total,", count, "rasters processed", time.time() - startTime
+
+           # AUGUST 08
+            if month == str('08'):
+                target = year + month
+                rasterset = arcpy.ListRasters('*' + target + '*', "ALL")
+                count=0
+                for raster in rasterset:
+                    count+=1
+                    mean_raster = CellStatistics(rasterset, "MEAN", "DATA")
+                    mean_raster.save(directory + "//" + "aug_lta_mean")
+                    print "Processing mean", raster, "cumulative seconds: ", time.time() - startTime
+            print "Total,", count, "rasters processed", time.time() - startTime
+
+            # JULY 07
+            if month == str('07'):
+                target = year + month
+                rasterset = arcpy.ListRasters('*' + target + '*', "ALL")
+                count=0
+                for raster in rasterset:
+                    count+=1
+                    mean_raster = CellStatistics(rasterset, "MEAN", "DATA")
+                    mean_raster.save(directory + "//" + "jul_lta_mean")
+                    print "Processing mean", raster, "cumulative seconds: ", time.time() - startTime
+            print "Total,", count, "rasters processed", time.time() - startTime
+
+            # JUNE 06
+            if month == str('06'):
+                target = year + month
+                rasterset = arcpy.ListRasters('*' + target + '*', "ALL")
+                count=0
+                for raster in rasterset:
+                    count+=1
+                    mean_raster = CellStatistics(rasterset, "MEAN", "DATA")
+                    mean_raster.save(directory + "//" + "jun_lta_mean")
+                    print "Processing mean", raster, "cumulative seconds: ", time.time() - startTime
+            print "Total,", count, "rasters processed", time.time() - startTime
+
+
+            # MAY 05
+            if month == str('05'):
+                target = year + month
+                rasterset = arcpy.ListRasters('*' + target + '*', "ALL")
+                count=0
+                for raster in rasterset:
+                    count+=1
+                    mean_raster = CellStatistics(rasterset, "MEAN", "DATA")
+                    mean_raster.save(directory + "//" + "may_lta_mean")
+                    print "Processing mean", raster, "cumulative seconds: ", time.time() - startTime
+            print "Total,", count, "rasters processed", time.time() - startTime
+
+
+            # APRIL 04
+            if month == str('04'):
+                target = year + month
+                rasterset = arcpy.ListRasters('*' + target + '*', "ALL")
+                count=0
+                for raster in rasterset:
+                    count+=1
+                    mean_raster = CellStatistics(rasterset, "MEAN", "DATA")
+                    mean_raster.save(directory + "//" + "apr_lta_mean")
+                    print "Processing mean", raster, "cumulative seconds: ", time.time() - startTime
+            print "Total,", count, "rasters processed", time.time() - startTime
+            
+
+            # MARCH 03
+            if month == str('03'):
+                target = year + month
+                rasterset = arcpy.ListRasters('*' + target + '*', "ALL")
+                count=0
+                for raster in rasterset:
+                    count+=1
+                    mean_raster = CellStatistics(rasterset, "MEAN", "DATA")
+                    mean_raster.save(directory + "//" + "mar_lta_mean")
+                    print "Processing mean", raster, "cumulative seconds: ", time.time() - startTime
+            print "Total,", count, "rasters processed", time.time() - startTime
+
+
+            # FEBRUARY 02
+            if month == str('02'):
+                target = year + month
+                rasterset = arcpy.ListRasters('*' + target + '*', "ALL")
+                count=0
+                for raster in rasterset:
+                    count+=1
+                    mean_raster = CellStatistics(rasterset, "MEAN", "DATA")
+                    mean_raster.save(directory + "//" + "feb_lta_mean")
+                    print "Processing mean", raster, "cumulative seconds: ", time.time() - startTime
+            print "Total,", count, "rasters processed", time.time() - startTime
+
+
+            # JANUARY 01
+            if month == str('01'):
+                target = year + month
+                rasterset = arcpy.ListRasters('*' + target + '*', "ALL")
+                count=0
+                for raster in rasterset:
+                    count+=1
+                    mean_raster = CellStatistics(rasterset, "MEAN", "DATA")
+                    mean_raster.save(directory + "//" + "jan_lta_mean")
+                    print "Processing mean", raster, "cumulative seconds: ", time.time() - startTime
+            print "Total,", count, "rasters processed", time.time() - startTime
+
+LTA_month()
+print
+print "End time: ", strftime('%a, %d %b %Y %H:%M:%S')
+
+```
+
 ### Convert CAD *.dwg files to Geodatabases to Shapefiles
 ```
 '''
