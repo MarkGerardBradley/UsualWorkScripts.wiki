@@ -1,5 +1,91 @@
 ### Scripts are generic so their use can be applied else where.   
 
+### Produce Long Term Time-Series Mean Average Ground Speed Wind Grid
+```
+'''
+Mark Bradley
+August 2016
+
+Spatial data source: 
+https://data.csiro.au/dap/landingpage?pid=csiro%3AWind_Speed
+
+Program process:
+1.) Changes the extension from *.byt to *rst
+2.) Adds a header file to each raster
+3.) Calculates the mean long term average from time-series 1975-2015.
+
+To scale the byte Digital Numbers (DN) back to wind speed the equation is:
+Wind speed (m/s) = DN / 15.875.
+
+'''
+import arcpy
+from arcpy import env
+from arcpy.sa import *
+arcpy.CheckOutExtension("Spatial")
+arcpy.env.overwriteOutput = True
+from time import strftime
+import os, sys, shutil, time
+from os import rename
+from time import strftime
+startTime = time.time()
+
+directory = os.getcwd()
+extension1 = '.rst'
+extension2 = '.hdr'
+header = 'Aust_Wind_byte_1km_Arc_header.hdr'
+template_header = directory + '\\' + header
+cell_size = "0.01"
+arcpy.env.cellSize = cell_size 
+
+print "Start time: ", strftime('%a, %d %b %Y %H:%M:%S')
+print
+
+def rename_extension():
+    for path, subdirs, files in os.walk(directory):
+        count=0
+        for filename in files:            
+            length = len(filename)
+            if len(filename) == 25:
+                count+=1
+                new_name= filename[:-4] + extension1
+                path_filename = directory + '\\' + filename
+                path_new_name = directory + '\\' + new_name         
+                os.rename(path_filename, path_new_name)
+        print 'Changed the raster extensions to *.rst', '\n', \
+              'Total files: ' , count, ' : Cumulative seconds: ', time.time() - startTime
+rename_extension()
+print
+
+def header_copies():
+        for path, subdirs, files in os.walk(directory):
+            count=0
+            for filename in files:
+                length = len(filename)
+                if len(filename) == 25:
+                    count+=1
+                    header_name = filename[:-4] + extension2                
+                    path_new_name = directory + '\\' + header_name
+                    shutil.copyfile(template_header, path_new_name)
+            print 'Added a new header per template to each raster', '\n', \
+            'Total files: ', count, ' : Cumulative seconds: ', time.time() - startTime
+header_copies()
+print
+
+def mean_raster():
+    arcpy.env.workspace = directory           
+    rasterset = arcpy.ListRasters("**","ALL")
+    count=0
+    for raster in rasterset:
+        count+=1
+        mean_raster = CellStatistics(rasterset, "MEAN", "DATA")
+        mean_raster.save(directory + "//" + "LTA_mean")
+        print "Processing mean", raster, "cumulative seconds: ", time.time() - startTime
+    print "Total,", count, "rasters processed", time.time() - startTime
+mean_raster()
+
+print "End time: ", strftime('%a, %d %b %Y %H:%M:%S')
+
+```
 
 ### Produce Month Mean Long Term Average Ground Speed Wind Grids
 ```
