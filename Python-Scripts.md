@@ -4,7 +4,6 @@
 ```
 '''
 Mark Bradley
-August 2016
 
 Spatial data source: 
 https://data.csiro.au/dap/landingpage?pid=csiro%3AWind_Speed
@@ -91,7 +90,6 @@ print "End time: ", strftime('%a, %d %b %Y %H:%M:%S')
 ```
 '''
 Mark Bradley
-August 2016
 
 NOT TESTED YET - DO NOT USE!
 
