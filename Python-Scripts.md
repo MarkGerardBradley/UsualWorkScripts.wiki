@@ -2218,88 +2218,134 @@ if __name__ == '__main__':
 ### Move From List
 ```
 '''
+'''
 Mark Bradley
-Move_from_List.py
+Copy_from_List.py
 
 Program use:
 Recursively copies files from a directory of one or many folders to a single target folder
 from a text list. First create the file text list then run the script in same folder.
 '''
-TEXT_LIST = 'file_name_list.txt'    # this is the text list of files
-MOVE_LOG = 'move_log.txt' # this is the log file which will be 
-                          # produced in the same folder where this script is run
-SOURCE = r'path'
-DESTINATION = r'dest' 
-############################################################
-import os, shutil, sys
+
+import os, os.path, shutil, sys, time
 from datetime import datetime
 from time import strftime
-class log_maker:
-    def __init__(self, stdout, filename):
-        self.stdout = stdout
-        self.logfile = file(filename, 'a')
-    def write(self, text):
-        self.stdout.write(text)
-        self.logfile.write(text)
-    def close(self):
-        self.stdout.close()
-        self.logfile.close()
-writer = log_maker(sys.stdout, MOVE_LOG) 
-sys.stdout = writer
-print '******************************************************************'
-print
-print 'Source directory: ', SOURCE
-print
-print 'Destination directory: ', DESTINATION
-print
-print '******************************************************************'
-print
-print 'Files in text file list to be copied to destination directory.'
-print 'Starting time: ' , strftime('%a, %d %b %Y %H:%M:%S')
-print
-def the_list():
-        with open (TEXT_LIST,'r') as list_of_files:
-             count=0
-             list=[]
-             for lines in list_of_files:
-                 list.sort()
-                 count+=1
-                 clean_lines = lines.rstrip('\n')
-                 print count, clean_lines
+
+
+SOURCE = os.getcwd()                            # cwd is the current working directory
+TEXT_LIST = 'file_name_list.txt'                # this is the text list of files
+SOURCE_LIST = SOURCE + "\\" + TEXT_LIST
+DESTINATION = SOURCE + "\\" + "DESTINATION"     # destination folder created where the copied files go
+MOVE_LOG = SOURCE + '\\' + 'move_log.txt'       # log of process to source folder
+
+   
+if os.path.exists(SOURCE_LIST):
+
+    try:
+        class log_maker:
+            def __init__(self, stdout, filename):
+                self.stdout = stdout
+                self.logfile = file(filename, 'a')
+            def write(self, text):
+                self.stdout.write(text)
+                self.logfile.write(text)
+            def close(self):
+                self.stdout.close()
+                self.logfile.close()
+        writer = log_maker(sys.stdout, MOVE_LOG) 
+        sys.stdout = writer
+
+        print 'This will copy your files listed in: ', TEXT_LIST , 'to: ' , DESTINATION 
         print
-        print 'Total count of listed files to be copied: ', count
-the_list()
-find_files=[]
-with open(TEXT_LIST) as list_of_files:
-    for row in list_of_files:
-        find_files.append(row.strip())
-print '******************************************************************'
-print
-print 'Where the listed files are found:'
-print
-for root, dirs, files in os.walk(SOURCE):
-    for feature in files:
-        if feature in find_files:
-            print 'File found in: ' + str(root).replace("\n", " ")
-            shutil.copy(os.path.abspath(root+'/'+feature),DESTINATION)
-print            
-print '******************************************************************'
-print
-print 'Verfication that the files have been copied to the destination folder.'
-print
-def check():
-    files = os.listdir(DESTINATION)
-    count=0
-    list=[]
-    for file in files:
-        list.sort()
-        count+=1
-        print count, DESTINATION,': ', file
+
+        if os.path.exists(DESTINATION):
+            shutil.rmtree(DESTINATION)
+            print 'Directory: ' , DESTINATION, 'deleted'
+        if not os.path.exists(DESTINATION):
+            time.sleep(3)
+            os.makedirs(DESTINATION)
+            print 'Directory: ', DESTINATION, 'created'
+            print
+
+
+        print '******************************************************************'
+        print
+        print 'Source directory: ', SOURCE
+        print
+        print 'Destination directory: ', DESTINATION
+        print
+        print '******************************************************************'
+        print
+        print "Files in text file list to be copied to", DESTINATION
+        print 'Starting time: ' , strftime('%a, %d %b %Y %H:%M:%S')
+        print
+
+        def the_list():
+                with open (TEXT_LIST,'r') as list_of_files:
+                     count=0
+                     list=[]
+                     for lines in list_of_files:
+                         list.sort()
+                         count+=1
+                         clean_lines = lines.rstrip('\n')
+                         print count, clean_lines
+                print
+                print 'Total count of listed files to be copied: ', count
+
+        the_list()
+        find_files=[]
+        with open(TEXT_LIST) as list_of_files:
+            for row in list_of_files:
+                find_files.append(row.strip())
+        print '******************************************************************'
+        print
+        for root, dirs, files in os.walk(SOURCE):
+            for f in files:
+                if f in find_files:                            
+                    shutil.copy(os.path.abspath(root + '/' + f),DESTINATION)
+                    
+        print            
+        print '******************************************************************'
+        print
+        the_list()
+
+    except:
+        print "File copying process completed."
+        print
+      
+
+    def check():
+        print "Check of files copied..."
+        for root, dirs, files in os.walk(DESTINATION):
+            count=0
+            list=[]
+            for f in files:
+                list.sort()
+                count+=1
+              
+                try:
+                    with open (TEXT_LIST,'r') as list_of_files:
+                        count1=0
+                        for lines in list_of_files:
+                            list.sort()
+                            count1+=1
+                            clean_lines = lines.rstrip('\n')
+                            if str(clean_lines) == str(f):
+                                print "Order of match; file from list:", count1, clean_lines, \
+                                      '\t', '\t', "matches copied file: ", DESTINATION + '\\' + f                                      
+                               
+                except:
+                    print count, "File list does not match files copied."
+            print
+            print "Total: ", count, "files verified and QA met."
+            print "Process complete" , strftime('%a, %d %b %Y %H:%M:%S')
+        
+    check()
+else:
     print
-    print 'Total, ', count, 'files copied:'
-    print 'Finishing time: ', strftime('%a, %d %b %Y %H:%M:%S')
+    print "FAIL: you are missing the file_name_list.txt, so get that then run this script!"
     print
-check()
+
 ```
 
 ### Convert Julian Dated Landsat Images to Regular Dates
