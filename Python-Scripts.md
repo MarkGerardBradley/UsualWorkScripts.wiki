@@ -1,3 +1,157 @@
+```
+### Compare feature class schema
+
+'''
+Requires win32com.client : https://sourceforge.net/projects/pywin32/files/pywin32/Build%20220/
+
+Mark Bradley
+March 2017
+'''
+
+import arcpy, datetime, os, time
+from time import strftime
+from arcpy import env
+import os.path
+from win32com.client import Dispatch
+
+arcpy.env.overwriteOutput = True
+
+datasetone =  arcpy.GetParameterAsText(0)
+datasettwo = arcpy.GetParameterAsText(1)
+excel_file_directory = arcpy.GetParameterAsText(2)
+##write_over = arcpy.GetParameterAsText(3)
+
+# Excel_Directory_to_save_to = parameter(02)
+
+mylist = [] # creates today's date for the Excel saved file name.
+today = datetime.date.today()
+mylist.append(today)
+time = strftime('%H-%M-%S')
+date_time = str(today) + str('_'+ time)
+
+try:
+    xlApp = Dispatch("Excel.Application")
+    xlApp.Visible = 1
+    wb = xlApp.Workbooks.Add() # all to be added to wb
+             
+    result2 = arcpy.GetCount_management(datasetone)
+    count2 = int(result2.getOutput(0))
+    result3 = arcpy.GetCount_management(datasettwo)
+    count3 = int(result3.getOutput(0))    
+    QA_count = count2 - count3 # calculates if there is a difference in record counts on datasets
+
+    xlApp = Dispatch("Excel.Application")
+    xlApp.Visible = 1
+
+    row=1 #Create Excel Headings
+    col=1 
+
+    datasets = [x for x in [datasetone, datasettwo] if x != '']# creates a list of all dataset locations for each dataset
+    arcpy.AddWarning("Datasets to input for schema comparison...")
+    arcpy.AddMessage(datasets)
+
+               
+    name1 = os.path.basename(datasetone) # gets the file name from the path
+    name2 = os.path.basename(datasettwo)
+
+    master_dataset = [f.name for f in arcpy.ListFields(datasetone)] # prints fields of datasetone
+    arcpy.AddWarning("Master feature class: " + (name1))
+    arcpy.AddMessage(master_dataset)
+
+
+    second_dataset = [f.name for f in arcpy.ListFields(datasettwo)] # prints fields of datasettwo
+    arcpy.AddWarning("Second feature class: " + (name2))
+    arcpy.AddMessage(second_dataset)
+
+    master_fields = []
+    for ds in datasets:
+        for field in arcpy.ListFields(ds):
+            f  = field.name+'|'+field.type+'('+ str(field.length)+')'
+            if f not in master_fields:
+                master_fields.append(f)          
+    master_fields.sort()
+    col=1
+    row=1
+
+    # prints field details from input datasets to excel.
+    # for colours in Excel see: https://msdn.microsoft.com/en-us/library/cc296089(v=office.12).aspx
+    for dataset in datasets:
+        xlApp.ActiveSheet.Columns.AutoFit()
+        xlApp.ActiveSheet.Cells(row, col).Value = os.path.basename(dataset)
+        #create headings for datsetone columns
+        xlApp.ActiveSheet.Cells(row, col).interior.colorindex = 24          # 24 is a light grey blue
+        xlApp.ActiveSheet.Cells(row, col+1).interior.colorindex = 24
+        xlApp.ActiveSheet.Cells(row+1, col).interior.colorindex = 24
+        xlApp.ActiveSheet.Cells(row+1, col+1).interior.colorindex = 24    
+        xlApp.ActiveSheet.Cells(row+1, col).Value = 'Field Name'
+        #create headings for datasettwo columns
+        xlApp.ActiveSheet.Cells(row, col).interior.colorindex = 24
+        xlApp.ActiveSheet.Cells(row, col+1).interior.colorindex = 24
+        xlApp.ActiveSheet.Cells(row+1, col).interior.colorindex = 24
+        xlApp.ActiveSheet.Cells(row+1, col+1).interior.colorindex = 24
+        xlApp.ActiveSheet.Columns.AutoFit()
+        xlApp.ActiveSheet.Cells(row, col).Value = os.path.basename(dataset)    
+        xlApp.ActiveSheet.Cells(row+1, col+1).Value = 'Field Length'
+
+        row = 3
+        ds_fields = [field.name+'|'+field.type +'('+ str(field.length)+')'for field in arcpy.ListFields(dataset)] #creates list based on field names and properties for each dataset
+        
+        for master_field in master_fields:
+            if master_field in ds_fields: 
+                xlApp.ActiveSheet.Cells(row, col).interior.colorindex = 43      # 43 is a light green
+                xlApp.ActiveSheet.Cells(row, col).Value = master_field.split('|')[0]
+                xlApp.ActiveSheet.Cells(row, col+1).interior.colorindex = 43
+                xlApp.ActiveSheet.Cells(row, col+1).Value = master_field.split('|')[1]
+                
+            else:
+                xlApp.ActiveSheet.Cells(row, col).interior.colorindex = 46      # 46 is orange
+                xlApp.ActiveSheet.Cells(row, col+1).interior.colorindex = 46
+                xlApp.ActiveSheet.Cells(row, col).Value = 'N/A'
+               
+            row+=1
+            xlApp.ActiveSheet.Cells(row, col).Value = 'count'
+        
+        result = arcpy.GetCount_management(dataset)
+        count = int(result.getOutput(0))
+
+        xlApp.ActiveSheet.Cells(row, col).interior.colorindex = 24
+        xlApp.ActiveSheet.Cells(row, col+1).interior.colorindex = 24
+        xlApp.ActiveSheet.Cells(row, col+1).Value = count
+
+    # QA section    
+        if QA_count == 0:
+            xlApp.ActiveSheet.Columns.AutoFit()
+
+            xlApp.ActiveSheet.Cells(row+1, col+1).interior.colorindex = 4   # 4 is bright green
+            xlApp.ActiveSheet.Cells(row+1, col+1).Font.Bold = True          # makes text bold
+            xlApp.ActiveSheet.Cells(row+1, col).Font.Bold = True
+            xlApp.ActiveSheet.Cells(row+1, col+1).Value = count2
+            xlApp.ActiveSheet.Cells(row+1, col).interior.colorindex = 4
+            xlApp.ActiveSheet.Cells(row+1, col).Value = "QA_count is the same"
+
+        else:
+            xlApp.ActiveSheet.Columns.AutoFit()     
+
+            xlApp.ActiveSheet.Cells(row+1, col+1).interior.colorindex = 3   # 3 is a bright red
+            xlApp.ActiveSheet.Cells(row+1, col+1).Font.Bold = True
+            xlApp.ActiveSheet.Cells(row+1, col).Font.Bold = True
+            xlApp.ActiveSheet.Cells(row+1, col+1).Value = count3
+            xlApp.ActiveSheet.Cells(row+1, col).interior.colorindex = 3
+            xlApp.ActiveSheet.Cells(row+1, col).Value = "QA_count is NOT the same"
+
+        row=1
+        col+=2
+
+    
+    saved = str(excel_file_directory) + "\\" + str(name1) + "_" + str(date_time)      # makes the Excel file name
+    wb.SaveAs(saved)                                                    # all saved to wb
+    arcpy.AddWarning("Excel now saved to: " + (saved))
+            
+except:
+    arcpy.AddWarning("You have not input the correct parameters.")
+    
+```
+
 ### Scripts are generic so their use can be applied else where.   
 
 ### Produce Long Term Time-Series Mean Average Ground Speed Wind Grid
