@@ -49,8 +49,6 @@ s.enter(5, 1, delete_cycle, (s,))
 s.run()
 
 ```
-
-```
 ### Collate Indexes and Privileges
 
 '''
