@@ -1,6 +1,6 @@
 ```
 ### Feature Class summary
-
+```
 '''
 Tool Purpose:
 To collate to a single Excel the details on one or more geodatabases containing feature classes with the following information.
