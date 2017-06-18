@@ -835,9 +835,9 @@ def mean_raster():
 mean_raster()
 
 print "End time: ", strftime('%a, %d %b %Y %H:%M:%S')
-
 ```
 
+```
 ### Produce Month Mean Long Term Average Ground Speed Wind Grids
 ```
 '''
