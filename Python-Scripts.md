@@ -1,4 +1,182 @@
 ```
+### Feature Class summary
+
+'''
+Tool Purpose:
+To collate to a single Excel the details on one or more geodatabases containing feature classes with the following information.
+
+1.	Number of geodatabases read from target directory
+2.	Number of feature classes read
+3.	The directory read
+4.	Name of the feature classes
+5.	Feature class type
+6.	Shape type
+7.	Whether the feature class has a spatial index (TRUE or FALSE)
+8.	Row count
+9.	The megabyte size
+10.	The date of issue (modification date)
+11.	The time of issue (modification time)
+12.	The Date of Audit (which is optional from the user).
+
+Requirements:
+- comtypes to wrap the ESRI ArcGIS Visual Basic 6 Objects in Python
+- win32com to wrap Excel macro in Python.
+
+'''
+
+
+import arcpy, os, sys, time, shutil, datetime
+from time import strftime
+sys.path.append(r"C:\Python27\ArcGIS10.2\Lib\site-packages\comtypes")
+import OBL_Setup, Snippets
+import comtypes
+import comtypes.gen.esriSystem as esriSystem
+import comtypes.gen.esriGeoDatabase as esriGeoDatabase
+import comtypes.gen.esriDataSourcesGDB as esriDataSourcesGDB
+import comtypes.gen.esriDataSourcesFile as esriDataSourcesFile
+import comtypes.gen.esriDataSourcesRaster as esriDataSourcesRaster
+Snippets.GetStandaloneModules()
+Snippets.InitStandalone()
+import os.path
+from win32com.client import Dispatch
+
+try:
+
+    workspace = arcpy.GetParameterAsText(0)
+    Date_Audit = arcpy.GetParameterAsText(1)
+    output = arcpy.GetParameterAsText(2)
+
+
+    mylist = []                                                                       
+    today = datetime.date.today()
+    mylist.append(today)
+    clock = strftime('%H-%M-%S')
+    date_time = str(today) + str('_'+ clock)
+
+
+    saved = output + "\\" + "Excel_FeatureClass_Summary_" + str(date_time) + ".xlsx" 
+
+    def summary():
+       
+        xlApp = Dispatch("Excel.Application")
+        xlApp.Visible = 1              
+        wb = xlApp.Workbooks.Add() 
+
+        arcpy.AddWarning("Summary Excel created, wait...")      
+
+        xlApp.ActiveSheet.Columns.AutoFit()
+        xlApp.ActiveSheet.Cells(1, 1).Value = "Directory_Number"
+        xlApp.ActiveSheet.Columns.AutoFit()
+        xlApp.ActiveSheet.Cells(1, 2).Value = "File_Number"
+        xlApp.ActiveSheet.Cells(1, 3).Value = "Directory"
+        xlApp.ActiveSheet.Cells(1, 4).Value = "Feature_Class"
+        xlApp.ActiveSheet.Columns.AutoFit()
+        xlApp.ActiveSheet.Cells(1, 5).Value = "Feature_Type"
+        xlApp.ActiveSheet.Columns.AutoFit()
+        xlApp.ActiveSheet.Cells(1, 6).Value = "Shape_Type"
+        xlApp.ActiveSheet.Columns.AutoFit()
+        xlApp.ActiveSheet.Cells(1, 7).Value = "Spatial_Index"
+        xlApp.ActiveSheet.Columns.AutoFit()
+        xlApp.ActiveSheet.Cells(1, 8).Value = "Row_Count"
+        xlApp.ActiveSheet.Columns.AutoFit()
+        xlApp.ActiveSheet.Cells(1, 9).Value = "Megabytes"
+        xlApp.ActiveSheet.Cells(1, 10).Value = "Date_Issue"
+        xlApp.ActiveSheet.Cells(1, 11).Value = "Time_Issue"
+        xlApp.ActiveSheet.Columns.AutoFit()
+        xlApp.ActiveSheet.Cells(1, 12).Value = "Date_Audit"
+
+        col=1
+        row=0
+        dir_row=0
+       
+        dirpath_sort = []
+        for dirpath, dirnames, files in arcpy.da.Walk(workspace,datatype=['FeatureClass']): 
+            
+            dirpath_sort.sort(dirpath)
+            if ".gdb" in dirpath:
+                arcpy.env.workspace = dirpath
+                dir_row+=1
+
+                arcpy.AddMessage("Processing: " + (dirpath))
+
+                f_sort = []
+                for f in files:
+                    row+=1
+                    f_sort.sort(f)
+                    
+                    path =  os.path.join(dirpath, f) 
+                    desc = arcpy.Describe(path)
+                    featureType = desc.featureType
+                    shapeType = desc.shapeType
+                    hasSpatialIndex = desc.hasSpatialIndex
+                                            
+                    rows = arcpy.GetCount_management(path)
+                    rows_count = int(rows.getOutput(0))      
+                                       
+                    pWSF = Snippets.NewObj(esriDataSourcesGDB.FileGDBWorkspaceFactory, \
+                    esriGeoDatabase.IWorkspaceFactory)
+                    pWS = Snippets.CType(pWSF.OpenFromFile(os.path.abspath(dirpath),0), esriGeoDatabase.IFeatureWorkspace)
+                    pDS = Snippets.CType(pWS.OpenFeatureClass(f), esriGeoDatabase.IDataset)
+
+                    FCSize(pWS,pDS)
+                    FC_Size = FCSize(pWS,pDS)
+                    FCsize = format(FC_Size, ',.2f')
+                    FCModified(pWS,pDS)
+                    FCMod = FCModified(pWS,pDS)
+
+                    FCsize = str(FCsize)
+                    FCMod = str(FCMod)
+                    Date_Issue = FCMod[:-9]
+                    Time_Issue = FCMod[-8:]
+                    
+
+                    feature_classes = str(dir_row)+ '|' + str(row) + '|' +dirpath+ '|' +f+ '|' +featureType+ '|' +shapeType+ '|' +str(hasSpatialIndex)+ '|' +str(rows_count)+ '|' +FCsize + '|' + str(Date_Issue)+ '|' + str(Time_Issue) + '|'+ str(Date_Audit) 
+                                                        
+                    xlApp.ActiveSheet.Columns.AutoFit()
+                    xlApp.ActiveSheet.Cells(row+1, col).Value = feature_classes
+                    xlApp.ActiveSheet.Cells(row+1, col+0).Value = feature_classes.split('|')[0]
+                    xlApp.ActiveSheet.Cells(row+1, col+1).Value = feature_classes.split('|')[1]
+                    xlApp.ActiveSheet.Cells(row+1, col+2).Value = feature_classes.split('|')[2]
+                    xlApp.ActiveSheet.Cells(row+1, col+3).Value = feature_classes.split('|')[3]
+                    xlApp.ActiveSheet.Cells(row+1, col+4).Value = feature_classes.split('|')[4]
+                    xlApp.ActiveSheet.Cells(row+1, col+5).Value = feature_classes.split('|')[5]
+                    xlApp.ActiveSheet.Cells(row+1, col+6).Value = feature_classes.split('|')[6]
+                    xlApp.ActiveSheet.Cells(row+1, col+7).Value = feature_classes.split('|')[7]
+                    xlApp.ActiveSheet.Cells(row+1, col+8).Value = feature_classes.split('|')[8]
+                    xlApp.ActiveSheet.Cells(row+1, col+9).Value = feature_classes.split('|')[9]
+                    xlApp.ActiveSheet.Cells(row+1, col+10).Value = feature_classes.split('|')[10]
+                    xlApp.ActiveSheet.Cells(row+1, col+11).Value = feature_classes.split('|')[11]
+
+                                                                           
+        wb.SaveAs(saved) 
+        arcpy.AddWarning("Summary Excel saved to: " + (saved))
+
+                    
+
+    def FCModified(dirpath,f):
+        pTab = dirpath.OpenTable(f.Name)
+        pDFS = Snippets.CType(pTab,esriGeoDatabase.IDatasetFileStat)
+        return datetime.datetime.fromtimestamp(pDFS.StatTime(2)).strftime('%Y-%m-%d %H:%M:%S') 
+                                      
+                
+    def FCSize(dirpath,f):
+        pTab = dirpath.OpenTable(f.Name)
+        pDFS = Snippets.CType(pTab,esriGeoDatabase.IDatasetFileStat)
+        return convert_bytes(pDFS.StatSize)
+
+    def convert_bytes(bytes):
+        bytes = float(bytes)  
+        size = bytes/1048576
+        return size
+
+    summary()
+       
+except:
+    arcpy.AddWarning("If you want to rerun this tool close the Excel.")
+    
+```
+
+```
 ### Example: routine loop
 '''
 Purpose:
