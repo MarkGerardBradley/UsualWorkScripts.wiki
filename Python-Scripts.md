@@ -1,3 +1,55 @@
+
+```
+### Example: routine loop
+'''
+Purpose:
+Example of a routine loop for windows scheduler.
+This loop concept can be used where automated tasks are required on a routine period.
+
+'''
+import os, sys, time, glob, datetime, shutil, sched
+from subprocess import call
+from time import strftime
+
+s = sched.scheduler(time.time, time.sleep)
+cwd = os.getcwd()
+
+def delete_cycle(sc): 
+    print 'Process started: ', strftime('%a, %d %b %Y %H:%M:%S')
+
+    mylist = []                                                                       
+    today = datetime.date.today()
+    mylist.append(today)
+    clock = strftime('%H-%M-%S')
+    date_time = str(today) + str('_'+ clock)
+    LOG = cwd + "\\" + "log_" + date_time + ".txt"
+
+    text = open(LOG, 'w')
+    for i in range(1,10001):
+        text.write(str(i) + os.linesep)   
+
+    for logs in glob.glob("*log*.txt"):
+        print logs
+
+        t = os.stat(logs)
+        c = t.st_ctime
+        now = time.time()
+        print now, "now time"
+        cutoff = now - (30) ##cutoff = now - (7 * 86400) # 1 week in seconds
+        print cutoff, "cutoff time"
+      
+        if c < cutoff:   
+            full_path_log = os.path.join(cwd, logs)
+            os.remove(cwd + "\\" + logs)
+            print full_path_log, 'deleted'
+
+    s.enter(5, 1, delete_cycle, (sc,))    
+    print 'Process ended: ', strftime('%a, %d %b %Y %H:%M:%S')        
+s.enter(5, 1, delete_cycle, (s,))
+s.run()
+
+```
+
 ```
 ### Collate Indexes and Privileges
 
