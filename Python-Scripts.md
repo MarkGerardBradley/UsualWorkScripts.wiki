@@ -1,4 +1,249 @@
 ```
+### Collate Indexes and Privileges
+
+'''
+Purpose:
+- produces in CSV output the privileges and indexes across all 5 instances of the entire Oracle database.
+- Can enable further monitoring of privileges and indexes which are created constantly.
+
+Note:
+- CSV files are named after today's date and time.
+- Any CSV file over 7 days of age is deleted to save mapped drive space.
+
+'''
+import arcpy, string, os, sys, time, glob, datetime, shutil
+from time import strftime
+from shutil import copyfile
+from arcpy import env
+
+    
+class log_maker: 
+    def __init__(self, stdout, filename):
+        self.stdout = stdout
+        self.logfile = file(filename, 'a')
+    def write(self, text):
+        self.stdout.write(text)
+        self.logfile.write(text)
+    def close(self):
+        self.stdout.close()
+        self.logfile.close()    
+writer = log_maker(sys.stdout, 'Indexes_&_Privileges_LOG.txt') 
+sys.stdout = writer
+
+print 'Process started: ', strftime('%a, %d %b %Y %H:%M:%S')
+
+cwd = os.getcwd()
+
+SDEs = ["SDE_SPATTEST.sde", "SDE_SPATPROD.sde", "SDE_SPATDEV.sde","SDE_GISPUBPR.sde","SDE_GISPROD.sde"]
+ 
+for SDE in SDEs:
+
+    mylist = []                                                                       
+    today = datetime.date.today()
+    mylist.append(today)
+    clock = strftime('%H-%M-%S')
+    date_time = str(today) + str('_'+ clock)
+    name = os.path.basename(SDE)
+    
+    def indexes():         
+        folder = "INDEX"
+        location = cwd + "\\" + folder      
+        if not os.path.exists(location):                        
+            os.makedirs(location)
+            indexes_file = str(cwd) + "\\" + folder + "\\" + str(name) + "_" + "Indexes" + "_" + date_time + ".csv"
+            
+        if os.path.exists(location):  
+            indexes_file = str(cwd) + "\\" + folder + "\\" + str(name) + "_" + "Indexes" + "_" + date_time + ".csv"                    
+
+            workspace = "Database Connections" + "\\" + SDE                               
+            arcpy.env.workspace = workspace
+            try:                            
+    
+                SQL = """
+                SELECT OWNER, TABLE_NAME, INDEX_NAME, UNIQUENESS
+                FROM ALL_INDEXES
+                ORDER BY OWNER, TABLE_NAME, INDEX_NAME      
+                """
+                sqlConn = arcpy.ArcSDESQLExecute(workspace)
+                result = sqlConn.execute(SQL)                        
+
+                file = open(indexes_file, 'w')
+                for row in result:
+                    arcpy.AddMessage(row)
+                    line = ""
+                    for i in row:
+                        line += str(i) + ","
+                    file.write(line + "\n")
+                file.close()
+                del result
+                print "SUCCESS - index: ", workspace 
+                
+            except Exception:
+                print "FAILED - index: ", workspace 
+                pass                    
+    indexes()
+
+    def privileges():
+        folder = "PRIVILEGE"                                                          
+        location = cwd + "\\" + folder
+        if not os.path.exists(location):                        
+            os.makedirs(location)
+            privileges_file = str(cwd) + "\\" + folder + "\\" + str(name) + "_" + "Privileges" + "_" + date_time + ".csv"             
+
+        if os.path.exists(location):  
+            privileges_file = str(cwd) + "\\" + folder + "\\" + str(name) + "_" + "Privileges" + "_" + date_time + ".csv"
+
+            workspace = "Database Connections" + "\\" + SDE            
+            arcpy.env.workspace = workspace
+        try:  
+
+            SQL = """ 
+            SELECT * FROM DBA_TAB_PRIVS
+            """    
+            sqlConn = arcpy.ArcSDESQLExecute(workspace)
+            result = sqlConn.execute(SQL)            
+            file = open(privileges_file, 'w')
+            for row in result:
+                arcpy.AddMessage(row)
+                line = ""
+                for i in row:
+                    line += str(i) + ","
+                file.write(line + "\n")
+            file.close()
+            del result
+            print "SUCCESS - privilege: ", workspace
+
+        except Exception:
+            print "FAILED - privilege: ", workspace 
+            pass                  
+    privileges()
+
+def merge_folder():    
+    dest = cwd + "\\" + "MERGE"
+    index = cwd + "\\" + "INDEX"
+    privilege = cwd + "\\" + "PRIVILEGE"
+
+    if not os.path.exists(dest):                        
+        os.makedirs(dest)
+        print dest, "folder created"  
+
+    if os.path.exists(dest):
+        print dest, "folder exists" 
+
+    for files in os.listdir(index):
+        if files.endswith(".csv"):
+            items = index + "\\" + files        
+            shutil.copy(items, dest)
+            print files, "copied to", dest
+            
+    for files in os.listdir(privilege):
+        if files.endswith(".csv"):
+            items = privilege + "\\" + files        
+            shutil.copy(items, dest)
+            print files, "copied to", dest
+merge_folder()
+
+
+import csv, os, sys, glob, time, datetime
+from time import strftime
+
+def add_filename():
+    dest = cwd + "\\" + "MERGE"
+    for filenames in os.listdir(dest):
+        if filenames.endswith(".csv"):
+            print "Processing: ", filenames
+            data = []
+            filepaths = dest + "\\" + filenames    
+            with open(filepaths) as finput:
+                for i, row in enumerate(csv.reader(finput)):
+                    to_append = filenames[:-24] # to_append = "Filename" if i == 0 else filename
+                    data.append(row+[to_append])
+                out = dest + "\\" + filenames    
+                with open(out,'wb') as foutput:
+                    writer = csv.writer(foutput)
+                    for row in data:
+                        writer.writerow(row)
+
+print "File names added to CSV's"
+add_filename()
+
+
+def add_header_and_merge_csv():
+
+    mylist = []                                                                       
+    today = datetime.date.today()
+    mylist.append(today)
+    clock = strftime('%H-%M-%S')
+    date_time = str(today) + str('_'+ clock)
+
+    Privileges_CSV_File = cwd + "\\" + 'Privileges_Merge' + '_' + date_time + '.csv'
+    Indexes_CSV_File = cwd + "\\" + 'Index_Merge' + '_' + date_time + '.csv'
+
+    dest = cwd + "\\" + "MERGE"
+
+
+    with open(Privileges_CSV_File, 'wb') as csvfile:
+        writer = csv.DictWriter(csvfile, fieldnames = ["GRANTEE", "OWNER", "TABLE_NAME", "GRANTOR", "PRIVILEGE", "GRANTABLE", "HIERARCHY", "BLANK", "SDE"], delimiter = ',')
+        writer.writeheader()
+    print "GRANTEE OWNER TABLE_NAME GRANTOR PRIVILEGE GRANTABLE HIERARCHY BLANK SDE header add to: ", Privileges_CSV_File
+
+    with open(Indexes_CSV_File, 'wb') as csvfile:
+        writer = csv.DictWriter(csvfile, fieldnames = ["OWNER", "TABLE_NAME", "INDEX_NAME", "UNIQUENESS", "BLANK", "SDE"], delimiter = ',')
+        writer.writeheader()
+    print "OWNER TABLE_NAME INDEX_NAME UNIQUENESS BLANK SDE header added to: ", Indexes_CSV_File
+
+        
+    priv_files = glob.glob(dest + "\\" + "*ileges*.csv") # merges privileges csv's only 
+    print priv_files
+    with open(Privileges_CSV_File,'a') as fout:
+        
+        for filename in priv_files:
+            print filename 
+            with open(filename) as fin:
+                for line in fin:
+                    fout.write(line)
+
+    index_files = glob.glob(dest + "\\" + "*ndexes*.csv") # merges indexes csv's only 
+    print index_files
+    with open(Indexes_CSV_File,'a') as fout:
+        
+        for filename in index_files:
+            print filename 
+            with open(filename) as fin:
+                for line in fin:
+                    fout.write(line)      
+
+add_header_and_merge_csv()
+
+
+def delete_folders():
+
+    index = "INDEX"
+    index = cwd + "\\" + index 
+    if os.path.exists(index):
+        shutil.rmtree(index)
+        print index, 'folder deleted'
+
+    privilege = "PRIVILEGE"
+    privilege = cwd + "\\" + privilege 
+    if os.path.exists(privilege):
+        shutil.rmtree(privilege)
+        print privilege, 'folder deleted'
+
+    merge = "MERGE"
+    merge = cwd + "\\" + merge 
+    if os.path.exists(merge):
+        shutil.rmtree(merge)
+        print merge, 'folder deleted'
+
+delete_folders()
+
+        
+print 'Process ended: ', strftime('%a, %d %b %Y %H:%M:%S')
+
+```
+
+```
 ### Compare feature class schema
 
 '''
