@@ -2,10 +2,18 @@
 ### Compare feature class schema
 
 '''
-Requires win32com.client : https://sourceforge.net/projects/pywin32/files/pywin32/Build%20220/
+Purpose:
+- This ArcGIS tool compares  the schema of two feature classes.
 
-Mark Bradley
-March 2017
+Output:
+- produces an Excel file showing the sameness or differences betweem two schema. 
+- Sameness rows will be green and differences in orange.
+- A row count is also given and if same the row will be blue and if different the row will be red.
+- Excel file will be named with today's date and time.
+
+Requirements:
+win32com.client : https://sourceforge.net/projects/pywin32/files/pywin32/Build%20220/
+
 '''
 
 import arcpy, datetime, os, time
