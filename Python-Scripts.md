@@ -635,8 +635,125 @@ except:
     
 
 ```
-### Produce Long Term Time-Series Mean Average Ground Speed Wind Grid
+### Update feature classes on SDE
 ```
+'''
+
+Purpose:
+Updates feature classes and archives the replaced feature classes.
+
+- makes back up copies of the target feature classes to be updated and appends today's date their name
+- checks to see back up copies exist and deletes the rows of the to be replaced feature classes
+- appends in the rows from the new feature classes to update the old feature classes
+- the old feature classes are then archived
+'''
+
+import arcpy, datetime, os, sys
+from time import strftime
+arcpy.env.overwriteOutput = True
+
+from_path = r"Database Connections\OFFSETS_DATA@spatprod.sde"                  #Location of updated OFFSETS data
+SDE_PATH1 = r"Database Connections\OFFSETS_DATA@spattest.sde"                  #Location of Offsets data to be replaced
+SDE_PATH2 = r"Database Connections\OFFSETS_DATA@gisprod.sde"                   #Location of Offsets data to be replaced
+ARCHIVE = r"Database Connections\archive_sde@spatprod.sde"                     #Location of replaced Offsets data to be archived
+
+mylist = []                                                                       
+today = datetime.date.today()
+mylist.append(today)
+date_time = str(today)
+date_time = date_time.replace("-", "")
+
+log = "OFFSETS_DELETE_REPLACE.txt"
+
+class log_maker:
+    def __init__(self, stdout, filename):
+        self.stdout = stdout
+        self.logfile = file(filename, 'a')
+    def write(self, text):
+        self.stdout.write(text)
+        self.logfile.write(text)
+    def close(self):
+        self.stdout.close()
+        self.logfile.close()
+writer = log_maker(sys.stdout, log)
+sys.stdout = writer
+
+print "Start time", strftime('%a, %d %b %Y %H:%M:%S')
+print "Today's date for archive:", date_time
+
+def del_rows(FC):
+    '''Delete rows from a geodatabase'''
+    arcpy.DeleteRows_management(FC)
+
+def get_row_count(FC):
+    '''Get row count from a geodatabase'''
+    row_count = int(arcpy.GetCount_management(FC).getOutput(0)) 
+    return row_count
+
+offsets_datasets = ['OFFSETS_DATA.OFFSET_SITE','OFFSETS_DATA.OFFSET_SITE_PART', 'OFFSETS_DATA.OFFSET_RELATED_SITE']
+
+append_method =  "TEST", "", ""
+
+lookup1 = {'OFFSET_SITE':[os.path.join(SDE_PATH1, 'OFFSETS_DATA.OFFSET_SITE'), append_method],
+          'OFFSET_SITE_PART':[os.path.join(SDE_PATH1, 'OFFSETS_DATA.OFFSET_SITE_PART'), append_method],
+          'OFFSET_RELATED_SITE':[os.path.join(SDE_PATH1, 'OFFSETS_DATA.OFFSET_RELATED_SITE'), append_method]}
+
+lookup2 = {'OFFSET_SITE':[os.path.join(SDE_PATH2, 'OFFSETS_DATA.OFFSET_SITE'), append_method],
+          'OFFSET_SITE_PART':[os.path.join(SDE_PATH2, 'OFFSETS_DATA.OFFSET_SITE_PART'), append_method],
+          'OFFSET_RELATED_SITE':[os.path.join(SDE_PATH2, 'OFFSETS_DATA.OFFSET_RELATED_SITE'), append_method]}
+print
+for offsets in offsets_datasets:
+    for key1 in lookup1:        
+
+        if key1 == offsets.split('.')[1]:
+            print "Process for:", SDE_PATH1, key1
+            sde_path1 = lookup1[key1][0]                    
+
+            if arcpy.Exists(sde_path1): 
+                todays_date_offset1 = sde_path1 + "_" + str(date_time)      
+                arcpy.Copy_management(sde_path1, todays_date_offset1, "Table")
+                print sde_path1, "copied to: ", todays_date_offset1
+            else:
+                print sde_path1, " is missing"              
+
+            if arcpy.Exists(todays_date_offset1):       
+                fm = lookup1[key1][1]                       
+                ori_dataset = os.path.join(from_path, offsets)
+                del_rows(sde_path1)
+                print "row count:", get_row_count(sde_path1)
+                arcpy.Append_management(ori_dataset, sde_path1, *fm)  
+                print  sde_path1.split('.')[2] + ' \t\t--'+ str(get_row_count(sde_path1)) + ' Rows appended'
+            else:
+                print todays_date_offset1, " does not exist"                
+
+            todays_date_archive_offset = ARCHIVE + "\\" + offsets + "_" + str(date_time)
+            arcpy.Copy_management(todays_date_offset1, todays_date_archive_offset, "Table")
+            print "Copied: ", todays_date_offset1, "to", todays_date_archive_offset
+
+            if todays_date_offset1 == sde_path1 + "_" + str(date_time):
+                arcpy.Delete_management(todays_date_offset1)
+                print "Deleted:", todays_date_offset1
+print
+for offsets in offsets_datasets:
+    for key2 in lookup2:
+
+        if key2 == offsets.split('.')[1]:
+            print "Process for:", SDE_PATH2, key2
+            
+            sde_path2 = lookup2[key2][0]
+            fm = lookup2[key2][1]                       
+            ori_dataset = os.path.join(from_path, offsets)            
+            del_rows(sde_path2)
+            print "row count:", get_row_count(sde_path2)                        
+            arcpy.Append_management(ori_dataset, sde_path2, *fm)  
+            print  sde_path2.split('.')[2] + ' \t\t--'+ str(get_row_count(sde_path2)) + ' Rows appended'
+
+print
+print 'Complete:', strftime('%a, %d %b %Y %H:%M:%S')                
+   
+```
+### Add headers to wind rasters
+
 '''
 Mark Bradley
 
