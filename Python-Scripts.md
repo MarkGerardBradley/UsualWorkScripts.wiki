@@ -175,8 +175,9 @@ except:
     arcpy.AddWarning("If you want to rerun this tool close the Excel.")
 
 ```    
-```
+
 ### Example: routine loop
+```
 '''
 Purpose:
 Example of a routine loop for windows scheduler.
@@ -226,8 +227,9 @@ s.run()
 
 ```
 
-```
 ### Collate Indexes and Privileges
+
+```
 
 '''
 Purpose:
@@ -471,9 +473,9 @@ print 'Process ended: ', strftime('%a, %d %b %Y %H:%M:%S')
 
 ```
 
-```
 ### Compare feature class schema
 
+```
 '''
 Purpose:
 - This ArcGIS tool compares  the schema of two feature classes.
