@@ -1,3 +1,133 @@
+### Find corrupt, 9.3, 10.x geodatabases, and compress/compact 10.x geodatabases
+```
+'''
+Program purpose
+- to compress and compact all ArcGIS10.x geodatabases created before 1st January 2015
+- skips over old 9.3 geodatabases (as required)
+
+Program use
+- script can be run from any directory provided path directory is given.
+
+Note the program will in order:
+- only target geodatabases before 1st January 2015
+- will skip over 9.3 version geodatabases
+- log the 9.3 geodatabases
+- compress/compact 10.x geodatabases
+- log compressed/compacted geodatabases
+- skip corrupt geodatabases
+- log corrupt geodatabases
+- script shell gives a start and finish time
+
+Requirements
+- comtypes
+'''
+
+import arcpy, os, sys, time, datetime, logging 
+from time import strftime
+sys.path.append(r"C:\Python27\ArcGIS10.2\Lib\site-packages\comtypes")
+import OBL_Setup, Snippets
+import comtypes
+import comtypes.gen.esriSystem as esriSystem
+import comtypes.gen.esriGeoDatabase as esriGeoDatabase
+import comtypes.gen.esriDataSourcesGDB as esriDataSourcesGDB
+import comtypes.gen.esriDataSourcesFile as esriDataSourcesFile
+import comtypes.gen.esriDataSourcesRaster as esriDataSourcesRaster
+Snippets.GetStandaloneModules()
+Snippets.InitStandalone()
+from OBL_Setup import GetESRIModule, CType, NewObj # https://gis.stackexchange.com/a/5082/753
+
+path = "C:" # path directory 
+##cwd = os.getcwd()
+##path = cwd
+clean_path = str(path).replace(':','').replace("\\","")
+
+mylist = []                                                                       
+today = datetime.date.today()
+mylist.append(today)
+clock = strftime('%H-%M-%S')
+date_time = str(today) + str('_'+ clock)
+
+GDB_93       =   clean_path + "_GDB_9.3_" + date_time + ".txt"
+compress_log =   clean_path + "_Compress_Log_" + date_time + ".txt"
+corrupt_log  =   clean_path + "_Corrupt_Log_" + date_time + ".txt"
+log          =   clean_path + "_Process_Log_" + date_time + ".txt"
+##logging.basicConfig(filename = log, level = logging.DEBUG)
+
+print 'Process started: ', strftime('%a, %d %b %Y %H:%M:%S')
+print
+
+countA=0
+countB=0
+countC=0
+
+for dirname, dirnames, filenames in os.walk(path):
+    if dirname.endswith(".gdb"):
+
+        desc = arcpy.Describe(dirname)
+        gdb = dirname
+        base = os.path.basename(gdb)
+        a = os.stat(gdb)
+        c = a.st_ctime
+        now = time.time()               
+        cutoff = 1419984000 # 1419984000 31st Dec 2014 https://www.epochconverter.com/
+
+        if c < cutoff: # cutoff age of gdb less than 31st Dec 2014
+
+            def GetGDBReleaseVersion(gdbPath): # comtypes to find version of geodatabase
+                """Gets the release version of the given geodatabase."""
+                esriGeoDatabase = GetESRIModule("esriGeoDatabase")
+                esriGeoprocessing = GetESRIModule("esriGeoprocessing")
+                gpUtilities = NewObj(esriGeoprocessing.GPUtilities, esriGeoprocessing.IGPUtilities)
+                try:
+                    dataset = gpUtilities.OpenDatasetFromLocation(gdbPath)
+                    workspace = CType(dataset, esriGeoDatabase.IWorkspace)
+                    gdbRelease = CType(workspace, esriGeoDatabase.IGeodatabaseRelease2)
+                    return "%d.%d" % (gdbRelease.MajorVersion + 7, gdbRelease.MinorVersion)
+                except:
+                    return None
+
+            if __name__ == "__main__":
+                version =  GetGDBReleaseVersion(dirname)
+
+                try: 
+                    if version == str(9.3): # finds 9.3 version geodatabases and logs them
+                        countA+=1
+                        info = countA, gdb, base, time.ctime(a.st_ctime), time.ctime(a.st_ctime), str(version) # [directory, gdb, most_recent_access,created]
+                        clean_info1 = str(info).replace('(','').replace(')','').replace("'","")
+                        print clean_info1
+                        with open(GDB_93, 'a') as f:
+                            f.write(str(clean_info1) + os.linesep)
+                            f.close()                           
+
+                    elif version == str(10.0): # finds 10.x version geodatabases, compresses and compacts them and logs them                
+                        countB+=1
+                        info = countB, gdb, base, time.ctime(a.st_ctime), time.ctime(a.st_ctime), str(version) # [directory, gdb, most_recent_access,created]
+                        clean_info2 = str(info).replace('(','').replace(')','').replace("'","")
+                        print clean_info2
+                        with open(compress_log, 'a') as f:
+                            f.write(str(clean_info2) + os.linesep)
+                            f.close()
+                        lossless = "Lossless compression"
+                        arcpy.CompressFileGeodatabaseData_management(dirname, lossless)
+                        arcpy.Compact_management(dirname)
+
+
+                    elif hasattr(desc, "workspaceFactoryProgID") and \
+                         desc.workspaceFactoryProgID != "esriDataSourcesGDB.FileGDBWorkspaceFactory.1": # finds corrupt geodatabases and logs them
+                        countC+=1
+                        info = countC, gdb, base, time.ctime(a.st_ctime), time.ctime(a.st_ctime), "corrupt" # [directory, gdb, most_recent_access,created]
+                        clean_info3 = str(info).replace('(','').replace(')','').replace("'","")
+                        print clean_info3
+                        with open(corrupt_log, 'a') as f:
+                            f.write(str(clean_info3) + os.linesep)
+                            f.close()
+                        pass
+                          
+                except:
+                    Exception                    
+   
+print          
+print 'Process ended: ', strftime('%a, %d %b %Y %H:%M:%S')                  
 
 ### Feature Class summary
 ```
