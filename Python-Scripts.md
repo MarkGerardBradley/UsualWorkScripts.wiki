@@ -2,7 +2,7 @@
 ```
 '''
 Program purpose
-- to enable an data management and audit geodatabases on a mapped drive.
+- to enable a data management and audit of geodatabases on a mapped drive.
 
 Program use
 - script can be run from any directory provided path directory is given.
