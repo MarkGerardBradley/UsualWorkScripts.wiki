@@ -128,9 +128,9 @@ for dirname, dirnames, filenames in os.walk(path):
 print          
 print 'Process ended: ', strftime('%a, %d %b %Y %H:%M:%S')                  
 
-```
+
 ### Feature Class summary
-```
+
 '''
 Tool Purpose:
 To collate to a single Excel the details on one or more geodatabases containing feature classes with the following information.
