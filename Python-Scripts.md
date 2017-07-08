@@ -1,4 +1,5 @@
 ### Find corrupt, 9.3, 10.x geodatabases, and compress/compact 10.x geodatabases
+```
 '''
 Program purpose
 - to compress and compact all ArcGIS10.x geodatabases created before 1st January 2015
@@ -128,7 +129,7 @@ for dirname, dirnames, filenames in os.walk(path):
 print          
 print 'Process ended: ', strftime('%a, %d %b %Y %H:%M:%S')                  
 
-
+```
 ### Feature Class summary
 
 '''
