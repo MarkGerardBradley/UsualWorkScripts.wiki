@@ -2,8 +2,7 @@
 ```
 '''
 Program purpose
-- to compress and compact all ArcGIS10.x geodatabases created before 1st January 2015
-- skips over old 9.3 geodatabases (as required)
+- to enable an data management and audit geodatabases on a mapped drive.
 
 Program use
 - script can be run from any directory provided path directory is given.
