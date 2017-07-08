@@ -1,3 +1,4 @@
+'''
 ### Find corrupt, 9.3, 10.x geodatabases, and compress/compact 10.x geodatabases
 '''
 Program purpose
