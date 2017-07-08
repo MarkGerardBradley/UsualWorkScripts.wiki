@@ -1,4 +1,3 @@
-'''
 ### Find corrupt, 9.3, 10.x geodatabases, and compress/compact 10.x geodatabases
 '''
 Program purpose
@@ -129,6 +128,7 @@ for dirname, dirnames, filenames in os.walk(path):
 print          
 print 'Process ended: ', strftime('%a, %d %b %Y %H:%M:%S')                  
 
+```
 ### Feature Class summary
 ```
 '''
