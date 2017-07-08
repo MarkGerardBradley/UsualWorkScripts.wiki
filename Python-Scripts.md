@@ -1,5 +1,4 @@
 ### Find corrupt, 9.3, 10.x geodatabases, and compress/compact 10.x geodatabases
-```
 '''
 Program purpose
 - to compress and compact all ArcGIS10.x geodatabases created before 1st January 2015
