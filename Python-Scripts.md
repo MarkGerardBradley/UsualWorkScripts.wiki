@@ -3,7 +3,7 @@
 '''
 Program
 - finds all layers in all mxds if after the 1st July 2016 across the N:drive on all teams' directories.
-- outputs a csv file named from the team dircetory with today's date and time.
+- outputs a csv file named from the team directory with today's date and time.
 - csv will be populated on the fields: Team, MXD_Count, MXD_Path, MXD_DataFrames, Layer_Count, Layers, Date
 - outputs a txt log file with today's date and time to log corrupt MXDs.
 
