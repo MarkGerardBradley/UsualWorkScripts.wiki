@@ -1,3 +1,133 @@
+### Log all MXD layer connections from 1st July to present
+```
+'''
+Program
+- finds all layers in all mxds if after the 1st July 2016 across the N:drive on all teams' directories.
+- outputs a csv file named from the team dircetory with today's date and time.
+- csv will be populated on the fields: Team, MXD_Count, MXD_Path, MXD_DataFrames, Layer_Count, Layers, Date
+- outputs a txt log file with today's date and time to log corrupt MXDs.
+
+Use:
+Simply run from any directory and the output csv file will be created.  
+
+Requirements:
+- use 64-bit python to avoid crashing.
+
+When creating Excels from the resulting CSV files add a field called Types, and SDE.
+
+In field Types use this formula:
+=INDEX({".dat",".dbf",".bil",".csv",".gdb",".jpg",".lyr",".shp",".txt",".tif",".tiff",".xls","xlsx",".xml","SDE"}
+,MATCH(1,COUNTIF(G2,"*"&{".dat",".dbf",".bil",".csv",".gdb",".jpg",".lyr",".shp",".txt",".tif",".tiff",".xls","xlsx",".xml",""}&"*"),0))
+
+In field SDE use this formula:
+=NOT(ISERROR(SEARCH(J2,"SDE")))
+
+'''
+
+import arcpy, os, sys, time, datetime, csv 
+from time import strftime
+
+arcpy.gp.overwriteOutput = True
+root = r"Z:"
+
+mylist = []                                                                       
+today = datetime.date.today()
+mylist.append(today)
+clock = strftime('%H-%M-%S')
+date_time = str(today) + str('_'+ clock)
+cwd = os.getcwd()
+
+                                                 
+startTime = datetime.datetime.now()  
+print "Start script: " + startTime.strftime("%Y-%m-%d %H:%M:%S")
+
+
+
+teams = ['AWD','Biodiversity', 'General', 'Heritage', 'Industry', 'Marine', 'NRM', 'NRS', 'Parks', 'PerfQAnalyzer',
+         'Remote_Sensing', 'Sample_project', 'Science_Partnerships', 'Share', 'SoE', 'Spatial_Systems', 'Species',
+         'Veg', 'Water', 'Web_GIS']
+
+for team in teams:
+
+    print teams
+
+    csv_file = str(cwd) + "\\" + team + "_" + date_time + ".csv"
+    txt_file = str(cwd) + "\\" + team + "_" + date_time + ".txt"
+
+    with open(csv_file, 'wb') as outfile:
+        writer = csv.DictWriter(outfile, fieldnames = ["Team", "Date", "MXD_Count", "MXD_Path", "MXD_DataFrames", "Layer_Count", "Dataset_Source", "Connection_Type", "Layers"], delimiter = ',')
+        writer.writeheader()
+    outfile.close()
+
+    csv_file = str(cwd) + "\\" + team + "_" + date_time + ".csv"
+
+    directory = root + "\\" + team
+   
+    for path, subdirs, files in os.walk(directory):
+          countA=0
+          for filename in files:
+              f = os.path.join(path, filename)
+
+              if f.lower().endswith(".mxd"):
+                  if os.path.exists(f): 
+                      a = os.stat(f)
+                      c = a.st_ctime
+                      now = time.time()
+                      cutoff = 1467331200 # 1419984000 1st July 2016 https://www.epochconverter.com/
+
+                      if c > cutoff:
+                          date = datetime.datetime.fromtimestamp(c).strftime('%Y-%m-%d')
+                          
+                          if os.path.exists(f):
+                              countA+=1
+                              mxd = arcpy.mapping.MapDocument(f)
+
+                          try:
+                                DFList = arcpy.mapping.ListDataFrames(mxd)
+                                
+                                countB=0
+                                for df in DFList:
+                                    countB+=1
+                                    if df.description == "": descValue = "None"
+                                    else: descValue = df.description
+
+                                    lyrList = arcpy.mapping.ListLayers(mxd, "", df)
+                                    countC=0
+
+                                    for lyr in lyrList:
+                                        if lyr.supports("dataSource"):
+                                        
+                                              countC+=1
+                                              connection_type = os.path.basename(lyr.dataSource)
+                                              line = team + "," + date + "," + str(countA) + "," +  f + "," + str(countB) + "," + str(countC) + "," + lyr.dataSource + "," + connection_type + "," + lyr.name
+                                              line = line.encode('ascii', 'ignore').decode('ascii')
+
+                                              with open(csv_file, 'a') as outfile:
+                                                  outfile.write(str(line))
+                                                  outfile.write('\n')
+                                              outfile.close()
+                                        else:
+                                             continue      
+                          except:
+                              Exception
+                              continue
+                                      
+                  else:
+                      with open(txt_file, 'a') as outfile:
+                          outfile.write(str(f))
+                          outfile.write('\n')
+                          outfile.close()                         
+                          print f, ' error'
+                      continue
+                    
+currentTime = datetime.datetime.now()  
+elapsedTime = currentTime - startTime
+print ' '
+print currentTime.strftime("%Y-%m-%d %H:%M:%S")  
+print 'Total Time Elapsed: ' + str(elapsedTime)
+print ' '
+            
+```
 ### Log corrupt geodatabases, 9.3 and 10.x geodatabases, and compress/compact 10.x geodatabases
 ```
 '''
