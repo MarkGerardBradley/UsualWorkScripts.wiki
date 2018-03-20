@@ -23,7 +23,6 @@ In field SDE use this formula:
 =NOT(ISERROR(SEARCH(J2,"SDE")))
 
 '''
-
 import arcpy, os, sys, time, datetime, csv 
 from time import strftime
 
