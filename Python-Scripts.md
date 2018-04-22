@@ -2084,13 +2084,24 @@ DIRECTIONS
 
 3.) Will output a log file to same folder of everything in the print statements.
 '''
+#!/usr/bin/python
 
-import glob, os, sys, time, datetime
+import glob, sys, time, datetime
 from time import strftime
-startTime = time.time()
 
-PATTERN = "Your_Pattern"
-TARGET = "*target" 
+startTime = time.time()
+start_time = datetime.datetime.now()  
+print "Start script: " + start_time.strftime("%Y-%m-%d %H:%M:%S")
+print
+
+PATTERN = raw_input("What is the string you want to find? ")
+print "The string you are searching for is:", PATTERN
+print
+TARGET = raw_input("What is the file extension you want? Put in e.g. *.xml ")
+print "The file extension you have chosen is:", TARGET
+print
+##PATTERN = "31bf3856ad364e35_10.0.16299.64_none_6e9e9dd63f73422a.manifest"
+##TARGET = "*.xml" 
 LOG = "Found_and_Negative_Log.txt"
 
 class log_maker:
@@ -2126,15 +2137,9 @@ def BoyerMooreHorspool(PATTERN, text):
         k += skip[ord(text[k])]
     return -1
 
-for fa in glob.glob("*.fa"):
-    small_target = open(fa)
-    for pattern_lines in iter(small_target):
-        pattern_lines = pattern_lines.strip('\n')
-        PATTERN = pattern_lines
-
 file_count=0
 line_count=0
-for item in glob.glob(TARGET): 
+for item in glob.glob(TARGET):
     file_count+=1
     line_count+=1
     print 'File count: ', file_count, '|', item
@@ -2147,14 +2152,21 @@ for item in glob.glob(TARGET):
         line_count1+=1
    
         s = BoyerMooreHorspool(PATTERN, text)
-        if s > -1:            
+        if s > -1:           
             found_count+=1
             print 'Line count: ', line_count1, '|', found_count, 'Pattern \"' + PATTERN + '\" found at position',s, \
                   'Cumulative seconds: ', time.time() - startTime
 
     print 'Total file lines:', line_count1, '|', 'Total negative lines: ', line_count1 - found_count
     print
-print 'Total lines: ', line_count - file_count, '|','Finished: ' , strftime('%a, %d %b %Y %H:%M:%S')
+print 'Total lines of all files: ', line_count - file_count
+currentTime = datetime.datetime.now()  
+elapsedTime = currentTime - start_time
+print ' '
+print currentTime.strftime("%Y-%m-%d %H:%M:%S")  
+print 'Total Time Elapsed: ' + str(elapsedTime)
+print ' '
+
 ```
 
 ### Zips
